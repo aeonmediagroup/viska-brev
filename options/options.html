@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title data-i18n="optTitle"></title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1 data-i18n="optTitle"></h1>
+    <span id="saved-indicator" data-i18n="optSaved"></span>
+
+    <section>
+      <h2 data-i18n="optSectionGeneral"></h2>
+      <div class="grid">
+        <label data-i18n="optDefaultBackend" for="default-backend"></label>
+        <select id="default-backend">
+          <option value="ollama" data-i18n="backendLocal"></option>
+          <option value="openrouter" data-i18n="backendCloud"></option>
+        </select>
+
+        <label data-i18n="optDefaultLevel" for="default-level"></label>
+        <select id="default-level">
+          <option value="spelling" data-i18n="levelSpelling"></option>
+          <option value="grammar" data-i18n="levelGrammar"></option>
+          <option value="extend" data-i18n="levelExtend"></option>
+        </select>
+
+        <label data-i18n="optLangPref" for="language-preference"></label>
+        <select id="language-preference">
+          <option value="auto" data-i18n="optLangAuto"></option>
+          <option value="sv" data-i18n="optLangSv"></option>
+          <option value="en" data-i18n="optLangEn"></option>
+        </select>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="optSectionOllama"></h2>
+      <div class="grid">
+        <label data-i18n="optBaseUrl" for="ollama-url"></label>
+        <input type="text" id="ollama-url" spellcheck="false">
+
+        <label data-i18n="optModel" for="ollama-model"></label>
+        <div class="inline">
+          <select id="ollama-model"></select>
+          <button id="btn-refresh-models" data-i18n="optRefreshModels"></button>
+        </div>
+      </div>
+      <div class="inline test-row">
+        <button id="btn-test-ollama" data-i18n="optTestConnection"></button>
+        <span id="ollama-status"></span>
+      </div>
+      <div id="ollama-fix" class="fix-box" hidden>
+        <p id="ollama-fix-text"></p>
+        <div class="command-box">
+          <code id="ollama-fix-command"></code>
+          <button id="btn-copy-fix" data-i18n="btnCopy"></button>
+        </div>
+      </div>
+      <p class="hint" data-i18n="optOllamaPullHint"></p>
+      <div class="command-box">
+        <code id="pull-command">ollama pull gemma3</code>
+        <button id="btn-copy-pull" data-i18n="btnCopy"></button>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-i18n="optSectionOpenrouter"></h2>
+      <div class="grid">
+        <label data-i18n="optApiKey" for="openrouter-key"></label>
+        <input type="password" id="openrouter-key" spellcheck="false" autocomplete="off">
+
+        <label data-i18n="optModel" for="openrouter-model"></label>
+        <input type="text" id="openrouter-model" list="openrouter-models"
+               spellcheck="false" data-i18n-placeholder="optModelFree">
+      </div>
+      <datalist id="openrouter-models"></datalist>
+      <p class="hint warning-text" data-i18n="optApiKeyCaveat"></p>
+      <p class="hint">
+        <a href="https://openrouter.ai/keys" target="_blank" data-i18n="optApiKeyLink"></a>
+      </p>
+    </section>
+
+    <section>
+      <h2 data-i18n="optSectionPrompts"></h2>
+      <p class="hint" data-i18n="optPromptsIntro"></p>
+      <div class="tabs">
+        <button id="tab-sv" class="tab active" data-i18n="optTabSwedish"></button>
+        <button id="tab-en" class="tab" data-i18n="optTabEnglish"></button>
+      </div>
+      <div id="prompt-fields"></div>
+    </section>
+
+    <p class="hint" data-i18n="optHtmlNote"></p>
+  </main>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
