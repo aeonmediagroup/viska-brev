@@ -76,6 +76,7 @@ function renderError(error) {
   const map = {
     "nothing-to-proofread": ["errNothingToProofread", null, null],
     "ollama-down": ["errOllamaDown", "errOllamaDownHint", null],
+    "host-permission": ["errHostPermission", "errHostPermissionHint", null],
     cors: ["errCors", "errCorsHint",
       'sudo systemctl edit ollama --stdin <<<$\'[Service]\\nEnvironment="OLLAMA_ORIGINS=moz-extension://*"\' && sudo systemctl restart ollama'],
     "model-missing": [null, "errModelMissingHint", `ollama pull ${model}`],

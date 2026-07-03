@@ -45,6 +45,12 @@ Tillägget begär värdbehörighet för `localhost:11434` vilket normalt räcker
 Om anslutningstestet i inställningarna rapporterar CORS-fel, se
 [docs/OLLAMA-SETUP.md](docs/OLLAMA-SETUP.md).
 
+Kör Ollama på en **annan dator i nätverket**? Ange serverns adress (t.ex.
+`http://192.168.1.50:11434`) under Server-URL och klicka **Testa anslutning** —
+Thunderbird ber då om åtkomst till just den värden. Servern måste startas med
+`OLLAMA_HOST=0.0.0.0` och `OLLAMA_ORIGINS=moz-extension://*`; se
+[docs/OLLAMA-SETUP.md](docs/OLLAMA-SETUP.md).
+
 ## Molnmodell (OpenRouter)
 
 Skapa en API-nyckel på [openrouter.ai/keys](https://openrouter.ai/keys) och

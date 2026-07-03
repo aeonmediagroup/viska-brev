@@ -7,7 +7,7 @@
 let modsPromise = null;
 function mods() {
   modsPromise ??= (async () => {
-    const [settings, session, splitter, detect, ollama, openrouter, common] =
+    const [settings, session, splitter, detect, ollama, openrouter, common, hostPerm] =
       await Promise.all([
         import("/src/lib/settings.js"),
         import("/src/lib/session.js"),
@@ -15,9 +15,10 @@ function mods() {
         import("/src/lib/language-detect.js"),
         import("/src/providers/ollama.js"),
         import("/src/providers/openrouter.js"),
-        import("/src/providers/common.js")
+        import("/src/providers/common.js"),
+        import("/src/lib/host-permission.js")
       ]);
-    return { settings, session, splitter, detect, ollama, openrouter, common };
+    return { settings, session, splitter, detect, ollama, openrouter, common, hostPerm };
   })();
   return modsPromise;
 }
@@ -158,7 +159,7 @@ async function getState(tabId) {
 
 async function runJob(tabId, { level, backend, language }) {
   const m = await mods();
-  const { session, splitter, detect, settings: settingsMod, common } = m;
+  const { session, splitter, detect, settings: settingsMod, common, hostPerm } = m;
 
   // Avbryt ev. pågående jobb för samma flik.
   const existing = session.getJob(tabId);
@@ -186,6 +187,19 @@ async function runJob(tabId, { level, backend, language }) {
   const provider = backend === "openrouter" ? m.openrouter : m.ollama;
   const model =
     backend === "openrouter" ? prefs.openrouter.model : prefs.ollama.model;
+
+  // En Ollama-server på nätverket (ej localhost) kräver körlägesbehörighet som
+  // bara kan begäras från en användargest — alltså i inställningarnas
+  // "Testa anslutning". Saknas den blockeras anropet tyst; ge tydligt fel.
+  if (
+    backend === "ollama" &&
+    !(await hostPerm.hasHostPermission(prefs.ollama.baseUrl))
+  ) {
+    const snapshot = errorSnapshot(tabId, "host-permission");
+    setBadge(tabId, "!");
+    postToPanel(tabId, { type: "state", job: snapshot });
+    return snapshot;
+  }
 
   const job = session.createJob(tabId, {
     level,

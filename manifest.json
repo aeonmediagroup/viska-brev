@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "description": "__MSG_extDesc__",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "default_locale": "en",
   "browser_specific_settings": {
     "gecko": {
@@ -16,6 +16,7 @@
     "http://127.0.0.1:11434/*",
     "https://openrouter.ai/*"
   ],
+  "optional_host_permissions": ["*://*/*"],
   "background": {
     "scripts": ["background.js"]
   },

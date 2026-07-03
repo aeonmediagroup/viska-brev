@@ -8,6 +8,7 @@ import {
 } from "../src/lib/settings.js";
 import * as ollama from "../src/providers/ollama.js";
 import * as openrouter from "../src/providers/openrouter.js";
+import { requestHostPermission } from "../src/lib/host-permission.js";
 
 const t = (key, subs) => messenger.i18n.getMessage(key, subs);
 const $ = (id) => document.getElementById(id);
@@ -85,6 +86,14 @@ async function testOllama() {
   status.className = "";
   status.textContent = t("optTesting");
   fixBox.hidden = true;
+  // Begär värdbehörighet för en icke-lokal server. Detta är en användargest
+  // (knappklick) så request() får visa dialogen; localhost beviljas tyst.
+  const granted = await requestHostPermission($("ollama-url").value.trim());
+  if (!granted) {
+    status.className = "err";
+    status.textContent = t("errHostPermission");
+    return;
+  }
   try {
     const models = await refreshOllamaModels($("ollama-model").value);
     status.className = "ok";

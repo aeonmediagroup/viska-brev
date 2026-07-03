@@ -54,6 +54,8 @@
   "errNothingToProofread": { "message": "Inget att korrekturläsa — skriv lite text ovanför citatet först." },
   "errOllamaDown": { "message": "Ollama verkar inte vara igång." },
   "errOllamaDownHint": { "message": "Starta med: systemctl start ollama — eller installera från https://ollama.com. Försök sedan igen." },
+  "errHostPermission": { "message": "Thunderbird saknar behörighet att nå den här Ollama-servern." },
+  "errHostPermissionHint": { "message": "Öppna Inställningar → Lokal — Ollama och klicka \"Testa anslutning\" för att bevilja åtkomst till serveradressen." },
   "errCors": { "message": "Ollama kör men blockerar anrop från Thunderbird (CORS)." },
   "errCorsHint": { "message": "Tillåt åtkomst genom att köra kommandot nedan, försök sedan igen." },
   "errModelMissing": { "message": "Modellen \"$MODEL$\" är inte installerad i Ollama.", "placeholders": { "MODEL": { "content": "$1" } } },
@@ -85,6 +87,7 @@
   "optTesting": { "message": "Testar…" },
   "optTestOk": { "message": "Ansluten ✓ — $COUNT$ modeller installerade", "placeholders": { "COUNT": { "content": "$1" } } },
   "optOllamaPullHint": { "message": "Installera den rekommenderade modellen i en terminal:" },
+  "optRemoteHint": { "message": "Ollama på en annan dator i nätverket? Ange dess adress (t.ex. http://192.168.1.50:11434) och klicka Testa anslutning för att bevilja åtkomst. Servern måste startas med OLLAMA_HOST=0.0.0.0 och OLLAMA_ORIGINS=moz-extension://* — se docs/OLLAMA-SETUP.md." },
 
   "optSectionOpenrouter": { "message": "Moln — OpenRouter" },
   "optProvider": { "message": "Datacenter / leverantör" },
