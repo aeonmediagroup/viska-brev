@@ -208,7 +208,10 @@ async function runJob(tabId, { level, backend, language }) {
       model,
       system,
       text: split.ownText,
-      signal: job.controller.signal
+      signal: job.controller.signal,
+      provider: prefs.openrouter.provider,
+      privacy: prefs.openrouter.privacy,
+      allowFallbacks: prefs.openrouter.allowFallbacks
     });
 
     let lastPush = 0;

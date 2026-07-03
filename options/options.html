@@ -74,8 +74,27 @@
         <label data-i18n="optModel" for="openrouter-model"></label>
         <input type="text" id="openrouter-model" list="openrouter-models"
                spellcheck="false" data-i18n-placeholder="optModelFree">
+
+        <label data-i18n="optProvider" for="openrouter-provider"></label>
+        <div class="inline">
+          <select id="openrouter-provider"></select>
+          <button id="btn-refresh-endpoints" data-i18n="optRefreshModels"></button>
+        </div>
       </div>
       <datalist id="openrouter-models"></datalist>
+
+      <label class="check-row">
+        <input type="checkbox" id="openrouter-privacy">
+        <span>
+          <span data-i18n="optPrivacy"></span>
+          <span class="hint block" data-i18n="optPrivacyHint"></span>
+        </span>
+      </label>
+      <label class="check-row" id="fallbacks-row">
+        <input type="checkbox" id="openrouter-fallbacks">
+        <span data-i18n="optAllowFallbacks"></span>
+      </label>
+
       <p class="hint warning-text" data-i18n="optApiKeyCaveat"></p>
       <p class="hint">
         <a href="https://openrouter.ai/keys" target="_blank" data-i18n="optApiKeyLink"></a>

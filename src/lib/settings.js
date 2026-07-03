@@ -9,7 +9,13 @@ export const DEFAULTS = {
   schemaVersion: 1,
   backend: "ollama", // "ollama" | "openrouter"
   ollama: { baseUrl: "http://localhost:11434", model: "gemma3" },
-  openrouter: { apiKey: "", model: "google/gemma-3-12b-it" },
+  openrouter: {
+    apiKey: "",
+    model: "google/gemma-3-12b-it",
+    provider: "", // routing-slug (tag); "" = auto (OpenRouter väljer)
+    privacy: true, // → data_collection: "deny"
+    allowFallbacks: true // gäller endast när provider är pinnad
+  },
   defaultLevel: "grammar",
   languagePreference: "auto", // "auto" | "sv" | "en"
   promptOverrides: { sv: {}, en: {} }

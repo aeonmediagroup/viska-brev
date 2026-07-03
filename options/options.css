@@ -97,7 +97,18 @@ button:hover { border-color: var(--accent); }
 #ollama-status.err { color: var(--err); }
 
 .hint { color: var(--muted); font-size: 13px; margin: 10px 0 6px; }
+.hint.block { display: block; margin: 2px 0 0; }
 .warning-text { color: var(--warn-fg); }
+
+.check-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin-top: 12px;
+  cursor: pointer;
+}
+.check-row input { width: auto; margin-top: 2px; flex-shrink: 0; }
+.check-row.disabled { opacity: 0.45; cursor: default; }
 
 .command-box {
   display: flex;

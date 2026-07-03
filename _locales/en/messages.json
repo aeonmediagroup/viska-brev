@@ -64,6 +64,8 @@
   "errRateLimit": { "message": "OpenRouter rate limit reached — wait a moment and retry." },
   "errTimeout": { "message": "No response within 120 seconds. The model may still be loading — try again." },
   "errEmpty": { "message": "The model returned an empty response. Try again or switch model." },
+  "errProviderUnavailable": { "message": "The selected provider is not available for this model." },
+  "errProviderUnavailableHint": { "message": "Pick a different provider in settings, or allow a fallback provider." },
   "errGeneric": { "message": "Something went wrong: $MSG$", "placeholders": { "MSG": { "content": "$1" } } },
 
   "optTitle": { "message": "Mail Proofreader — Settings" },
@@ -85,6 +87,11 @@
   "optOllamaPullHint": { "message": "Install the recommended model in a terminal:" },
 
   "optSectionOpenrouter": { "message": "Cloud — OpenRouter" },
+  "optProvider": { "message": "Data center / provider" },
+  "optProviderAuto": { "message": "Auto (OpenRouter decides)" },
+  "optPrivacy": { "message": "Block providers that store or train on my prompts" },
+  "optPrivacyHint": { "message": "Sends data_collection: \"deny\" — OpenRouter then routes only to providers with no data retention. Recommended for private email." },
+  "optAllowFallbacks": { "message": "Allow a fallback provider if the chosen one is unavailable" },
   "optApiKey": { "message": "API key" },
   "optApiKeyCaveat": { "message": "The key is stored unencrypted in Thunderbird's extension storage on this computer." },
   "optApiKeyLink": { "message": "Create a key at openrouter.ai/keys" },

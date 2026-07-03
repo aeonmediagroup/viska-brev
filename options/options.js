@@ -121,6 +121,66 @@ async function refreshOpenrouterModels() {
   }
 }
 
+// Fyller datacenter-dropdownen från endpoints-API:t för aktuell modell.
+async function refreshEndpoints(selected) {
+  const select = $("openrouter-provider");
+  const setOptions = (endpoints) => {
+    select.textContent = "";
+    const auto = document.createElement("option");
+    auto.value = "";
+    auto.textContent = t("optProviderAuto");
+    select.appendChild(auto);
+    for (const ep of endpoints) {
+      const opt = document.createElement("option");
+      opt.value = ep.tag;
+      const price = Number(ep.pricing?.prompt) * 1e6;
+      const parts = [ep.provider_name];
+      if (ep.quantization && ep.quantization !== "unknown") parts.push(ep.quantization);
+      if (Number.isFinite(price)) parts.push(`$${price.toFixed(2)}/M`);
+      opt.textContent = parts.join(" · ");
+      select.appendChild(opt);
+    }
+    // Bevara pinnad slug även om den inte finns i listan (t.ex. offline).
+    if (selected && !endpoints.some((ep) => ep.tag === selected)) {
+      const opt = document.createElement("option");
+      opt.value = selected;
+      opt.textContent = selected;
+      select.appendChild(opt);
+    }
+    select.value = selected || "";
+  };
+
+  const model = $("openrouter-model").value.trim();
+  if (!model) {
+    setOptions([]);
+    return;
+  }
+  try {
+    const endpoints = await openrouter.listEndpoints(
+      model,
+      $("openrouter-key").value.trim()
+    );
+    setOptions(endpoints);
+  } catch {
+    setOptions([]); // Auto + ev. bevarad pin räcker; fritext via listan.
+  }
+}
+
+function updateFallbacksState() {
+  const pinned = !!$("openrouter-provider").value;
+  $("fallbacks-row").classList.toggle("disabled", !pinned);
+  $("openrouter-fallbacks").disabled = !pinned;
+}
+
+let endpointsTimer = null;
+function debounceEndpoints() {
+  clearTimeout(endpointsTimer);
+  endpointsTimer = setTimeout(() => {
+    // Behåll pinnat val om det fortfarande gäller; annars faller det tillbaka.
+    refreshEndpoints($("openrouter-provider").value).then(updateFallbacksState);
+  }, 500);
+}
+
 // ----------------------------------------------------------------- promptar
 
 function renderPromptFields() {
@@ -183,6 +243,8 @@ async function init() {
   $("ollama-url").value = settings.ollama.baseUrl;
   $("openrouter-key").value = settings.openrouter.apiKey;
   $("openrouter-model").value = settings.openrouter.model;
+  $("openrouter-privacy").checked = settings.openrouter.privacy;
+  $("openrouter-fallbacks").checked = settings.openrouter.allowFallbacks;
 
   $("default-backend").addEventListener("change", (e) =>
     scheduleSave({ backend: e.target.value }));
@@ -198,8 +260,20 @@ async function init() {
   });
   $("openrouter-key").addEventListener("input", (e) =>
     scheduleSave({ openrouter: { apiKey: e.target.value.trim() } }));
-  $("openrouter-model").addEventListener("input", (e) =>
-    scheduleSave({ openrouter: { model: e.target.value.trim() } }));
+  $("openrouter-model").addEventListener("input", (e) => {
+    scheduleSave({ openrouter: { model: e.target.value.trim() } });
+    debounceEndpoints();
+  });
+  $("openrouter-provider").addEventListener("change", (e) => {
+    scheduleSave({ openrouter: { provider: e.target.value } });
+    updateFallbacksState();
+  });
+  $("openrouter-privacy").addEventListener("change", (e) =>
+    scheduleSave({ openrouter: { privacy: e.target.checked } }));
+  $("openrouter-fallbacks").addEventListener("change", (e) =>
+    scheduleSave({ openrouter: { allowFallbacks: e.target.checked } }));
+  $("btn-refresh-endpoints").addEventListener("click", () =>
+    refreshEndpoints($("openrouter-provider").value).then(updateFallbacksState));
 
   $("btn-refresh-models").addEventListener("click", () => testOllama());
   $("btn-test-ollama").addEventListener("click", () => testOllama());
@@ -222,6 +296,8 @@ async function init() {
   // Fyll modellistor i bakgrunden — sidan ska inte blockera på nätverk.
   refreshOllamaModels(settings.ollama.model).catch(() => {});
   refreshOpenrouterModels();
+  refreshEndpoints(settings.openrouter.provider).then(updateFallbacksState);
+  updateFallbacksState();
 }
 
 init();

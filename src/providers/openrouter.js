@@ -10,10 +10,34 @@ import {
 export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 export const OPENROUTER_DEFAULT_MODEL = "google/gemma-3-12b-it";
 
-export async function* streamChat({ apiKey, model, system, text, signal }) {
+// Bygger OpenRouters `provider`-routingobjekt. Ren funktion (nätverksfri) så
+// att den kan enhetstestas. Returnerar undefined när inget behöver styras.
+export function buildProviderRouting({ provider, privacy, allowFallbacks } = {}) {
+  const routing = {};
+  if (provider) {
+    routing.order = [provider];
+    routing.allow_fallbacks = allowFallbacks !== false;
+  }
+  if (privacy) {
+    routing.data_collection = "deny";
+  }
+  return Object.keys(routing).length ? routing : undefined;
+}
+
+export async function* streamChat({
+  apiKey,
+  model,
+  system,
+  text,
+  signal,
+  provider,
+  privacy,
+  allowFallbacks
+}) {
   if (!apiKey) {
     throw new ProviderError("auth");
   }
+  const routing = buildProviderRouting({ provider, privacy, allowFallbacks });
   let res;
   try {
     res = await fetch(`${OPENROUTER_BASE_URL}/chat/completions`, {
@@ -33,7 +57,8 @@ export async function* streamChat({ apiKey, model, system, text, signal }) {
         ],
         temperature: 0,
         stream: true,
-        max_tokens: maxOutputTokens(text)
+        max_tokens: maxOutputTokens(text),
+        ...(routing ? { provider: routing } : {})
       })
     });
   } catch (err) {
@@ -54,6 +79,10 @@ export async function* streamChat({ apiKey, model, system, text, signal }) {
   }
   if (!res.ok) {
     const body = await res.text().catch(() => "");
+    // Pinnad leverantör otillgänglig med allow_fallbacks:false → tydligt fel.
+    if (res.status === 404 && /provider|endpoint/i.test(body)) {
+      throw new ProviderError("provider-unavailable", { provider });
+    }
     throw new ProviderError("generic", {
       detail: `OpenRouter HTTP ${res.status}${body ? `: ${body.slice(0, 200)}` : ""}`
     });
@@ -92,4 +121,21 @@ export async function listModels(apiKey) {
   }
   const data = await res.json();
   return data.data || [];
+}
+
+// Datacenter/leverantörer för en modell (author/slug):
+// → [{tag, provider_name, quantization, pricing:{prompt,completion}, ...}]
+// tag är routing-sluggen som stoppas i provider.order (t.ex. "deepinfra/fp4").
+export async function listEndpoints(model, apiKey) {
+  const headers = {};
+  if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+  const res = await fetch(
+    `${OPENROUTER_BASE_URL}/models/${model}/endpoints`,
+    { headers, signal: AbortSignal.timeout(15000) }
+  );
+  if (!res.ok) {
+    throw new ProviderError("generic", { detail: `OpenRouter HTTP ${res.status}` });
+  }
+  const data = await res.json();
+  return data.data?.endpoints || [];
 }

@@ -64,6 +64,8 @@
   "errRateLimit": { "message": "OpenRouters gräns nådd — vänta en stund och försök igen." },
   "errTimeout": { "message": "Inget svar inom 120 sekunder. Modellen kan hålla på att laddas — försök igen." },
   "errEmpty": { "message": "Modellen gav ett tomt svar. Försök igen eller byt modell." },
+  "errProviderUnavailable": { "message": "Den valda leverantören är inte tillgänglig för den här modellen." },
+  "errProviderUnavailableHint": { "message": "Välj en annan leverantör i inställningarna, eller tillåt reservleverantör." },
   "errGeneric": { "message": "Något gick fel: $MSG$", "placeholders": { "MSG": { "content": "$1" } } },
 
   "optTitle": { "message": "Mejlkorrekturläsaren — Inställningar" },
@@ -85,6 +87,11 @@
   "optOllamaPullHint": { "message": "Installera den rekommenderade modellen i en terminal:" },
 
   "optSectionOpenrouter": { "message": "Moln — OpenRouter" },
+  "optProvider": { "message": "Datacenter / leverantör" },
+  "optProviderAuto": { "message": "Auto (OpenRouter väljer)" },
+  "optPrivacy": { "message": "Blockera leverantörer som lagrar eller tränar på mina prompts" },
+  "optPrivacyHint": { "message": "Skickar data_collection: \"deny\" — OpenRouter dirigerar då bara till leverantörer utan datalagring. Rekommenderas för privata mejl." },
+  "optAllowFallbacks": { "message": "Tillåt reservleverantör om den valda är otillgänglig" },
   "optApiKey": { "message": "API-nyckel" },
   "optApiKeyCaveat": { "message": "Nyckeln lagras okrypterad i Thunderbirds tilläggslagring på den här datorn." },
   "optApiKeyLink": { "message": "Skapa en nyckel på openrouter.ai/keys" },

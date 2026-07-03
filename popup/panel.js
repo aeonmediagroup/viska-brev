@@ -82,6 +82,7 @@ function renderError(error) {
     auth: ["errAuth", "errAuthHint", null],
     credits: ["errCredits", null, null],
     "rate-limit": ["errRateLimit", null, null],
+    "provider-unavailable": ["errProviderUnavailable", "errProviderUnavailableHint", null],
     timeout: ["errTimeout", null, null],
     empty: ["errEmpty", null, null]
   };
