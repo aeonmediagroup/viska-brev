@@ -46,8 +46,8 @@ export async function* streamChat({
       headers: {
         "Content-Type": "application/json",
         Authorization: `Bearer ${apiKey}`,
-        "HTTP-Referer": "https://github.com/aeonmediagroup/viska-brev",
-        "X-Title": "Mail Proofreader for Thunderbird"
+        "HTTP-Referer": "https://getviska.app",
+        "X-Title": "Viska Brev"
       },
       body: JSON.stringify({
         model,

@@ -1,7 +1,7 @@
 {
-  "extName": { "message": "Mejlkorrekturläsaren" },
-  "extDesc": { "message": "Korrekturläs dina e-postutkast med en lokal AI-modell (Ollama) eller molnet (OpenRouter). Citerad text och signatur rörs aldrig." },
-  "composeActionTitle": { "message": "Korrekturläs mejlet" },
+  "extName": { "message": "Viska Brev" },
+  "extDesc": { "message": "Korrekturläs dina e-postutkast med en lokal AI-modell (Ollama) eller molnet (OpenRouter). Del av Viska-familjen. Citerad text och signatur rörs aldrig." },
+  "composeActionTitle": { "message": "Korrekturläs (Viska Brev)" },
 
   "cmdOpenPanel": { "message": "Öppna korrekturpanelen" },
   "cmdLevelSpelling": { "message": "Korrekturläs: endast stavning" },
@@ -68,7 +68,7 @@
   "errProviderUnavailableHint": { "message": "Välj en annan leverantör i inställningarna, eller tillåt reservleverantör." },
   "errGeneric": { "message": "Något gick fel: $MSG$", "placeholders": { "MSG": { "content": "$1" } } },
 
-  "optTitle": { "message": "Mejlkorrekturläsaren — Inställningar" },
+  "optTitle": { "message": "Viska Brev — Inställningar" },
   "optSectionGeneral": { "message": "Allmänt" },
   "optDefaultBackend": { "message": "Standardbackend" },
   "optDefaultLevel": { "message": "Standardnivå" },

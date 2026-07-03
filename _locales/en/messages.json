@@ -1,7 +1,7 @@
 {
-  "extName": { "message": "Mail Proofreader" },
-  "extDesc": { "message": "Proofread your email drafts with a local AI model (Ollama) or the cloud (OpenRouter). Your quoted text and signature are never touched." },
-  "composeActionTitle": { "message": "Proofread email" },
+  "extName": { "message": "Viska Brev" },
+  "extDesc": { "message": "Proofread your email drafts with a local AI model (Ollama) or the cloud (OpenRouter). Part of the Viska family. Your quoted text and signature are never touched." },
+  "composeActionTitle": { "message": "Proofread (Viska Brev)" },
 
   "cmdOpenPanel": { "message": "Open proofreading panel" },
   "cmdLevelSpelling": { "message": "Proofread: spelling only" },
@@ -68,7 +68,7 @@
   "errProviderUnavailableHint": { "message": "Pick a different provider in settings, or allow a fallback provider." },
   "errGeneric": { "message": "Something went wrong: $MSG$", "placeholders": { "MSG": { "content": "$1" } } },
 
-  "optTitle": { "message": "Mail Proofreader — Settings" },
+  "optTitle": { "message": "Viska Brev — Settings" },
   "optSectionGeneral": { "message": "General" },
   "optDefaultBackend": { "message": "Default backend" },
   "optDefaultLevel": { "message": "Default level" },

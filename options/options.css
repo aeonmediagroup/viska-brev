@@ -1,24 +1,28 @@
+/* Viska-familjens palett — mintgrönt (#35dda0-serien) */
 :root {
-  --accent: #2563eb;
-  --bg: #ffffff;
-  --fg: #1f2937;
-  --muted: #6b7280;
-  --border: #d1d5db;
-  --surface: #f3f4f6;
-  --ok: #16a34a;
-  --err: #dc2626;
+  --accent: #14a06e;
+  --bg: #f4f7f5;
+  --fg: #1a1f1c;
+  --muted: #5c655f;
+  --border: #d5dcd8;
+  --surface: #ffffff;
+  --on-accent: #ffffff;
+  --ok: #14a06e;
+  --err: #b00020;
   --warn-fg: #92400e;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1f2933;
-    --fg: #e5e7eb;
-    --muted: #9ca3af;
-    --border: #4b5563;
-    --surface: #2b3542;
-    --ok: #4ade80;
-    --err: #f87171;
+    --accent: #3ddc97;
+    --bg: #1a1e1c;
+    --fg: #e6eae8;
+    --muted: #9aa49e;
+    --border: #3c4540;
+    --surface: #242a27;
+    --on-accent: #10241b;
+    --ok: #3ddc97;
+    --err: #ef7a85;
     --warn-fg: #fde68a;
   }
 }
@@ -27,7 +31,7 @@
 
 body {
   margin: 0;
-  font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 14px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--fg);
   background: var(--bg);
 }
@@ -138,7 +142,7 @@ button:hover { border-color: var(--accent); }
 .tab { border-radius: 6px 6px 0 0; }
 .tab.active {
   background: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
 }
 

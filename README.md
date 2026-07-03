@@ -1,9 +1,13 @@
-# Mejlkorrekturläsaren — AI-korrektur för Thunderbird
+# Viska Brev — AI-korrektur för Thunderbird
 
 Ett Thunderbird-tillägg (MailExtension, Manifest V3) som korrekturläser dina
 e-postutkast direkt i skrivfönstret — med en **lokal AI-modell via Ollama**
 (inget lämnar din dator) eller **molnet via OpenRouter**. Linux-först
 (Ubuntu/Kubuntu), svenska och engelska.
+
+Viska Brev är en del av **[Viska](https://getviska.app)**-familjen — samma
+Linux-först-filosofi och visuella uttryck som Viska, appen för tal-till-text.
+Utgivet av Ideal Vision / Aeon Media Group. Licens: GPL-3.0-only.
 
 ## Funktioner
 
@@ -77,7 +81,7 @@ klistra in den under Inställningar → Moln — OpenRouter. Standardmodell:
 - `src/lib/quote-splitter.js` — separerar egen text från citat/signatur
 - `src/providers/` — Ollama (JSONL-stream) och OpenRouter (SSE-stream)
 - `src/prompts/` — standardpromptar sv/en (adapterade från
-  [Viska](../viska-speech-to-text/))
+  [Viska-appen](../repo/))
 - `vendor/diff.min.js` — [jsdiff](https://github.com/kpdecker/jsdiff) 5.2.0
   (BSD-3), vendorerad för ord-diffen
 

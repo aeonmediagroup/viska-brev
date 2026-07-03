@@ -25,7 +25,7 @@ Manifest: `~/.mozilla/native-messaging-hosts/se.idealvision.viska_bridge.json`
   "description": "Brygga till Viska (D-Bus) och systemets keyring",
   "path": "/home/USER/.local/bin/viska-bridge",
   "type": "stdio",
-  "allowed_extensions": ["proofreader@idealvision.se"]
+  "allowed_extensions": ["viska-brev@idealvision.se"]
 }
 ```
 

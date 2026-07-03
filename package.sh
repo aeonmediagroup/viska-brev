@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 VERSION=$(python3 -c "import json; print(json.load(open('manifest.json'))['version'])")
-OUT="thunderbird-proofreader-${VERSION}.xpi"
+OUT="viska-brev-${VERSION}.xpi"
 
 rm -f "$OUT"
 zip -r "$OUT" \
