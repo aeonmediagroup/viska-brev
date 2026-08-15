@@ -73,9 +73,9 @@ export function splitHtml(html) {
   };
 }
 
-// Bygger ny body-HTML: modellens tomrad-separerade stycken blir vanliga
-// Thunderbird-stycken (en <div>/<p> per stycke), utan tomma wrappers mellan
-// dem. Allt från citat-/signaturgränsen och nedåt lämnas orört.
+// Bygger ny body-HTML: modellens tomrad-separerade stycken blir semantiska
+// Thunderbird-P-element, utan tomma wrappers mellan dem. Allt från
+// citat-/signaturgränsen och nedåt lämnas orört.
 export function joinHtml(html, newText) {
   const doc = new DOMParser().parseFromString(html || "", "text/html");
   const boundary = findBoundary(doc);
@@ -202,20 +202,41 @@ function hasOnlyTextAndBreaks(node) {
 function replaceOwnHtmlRegion(doc, region, boundary, newText, template = null) {
   for (const node of region) node.remove();
   const frag = doc.createDocumentFragment();
-  for (const text of htmlParagraphs(newText)) {
-    const paragraph = template?.cloneNode(false) || doc.createElement("div");
+  const paragraphs = htmlParagraphs(newText);
+  let lastWrapper = null;
+  for (const text of paragraphs) {
+    const paragraph = createParagraphElement(doc, template);
     appendParagraphText(doc, paragraph, text);
     frag.appendChild(paragraph);
+    lastWrapper = paragraph;
   }
   if (boundary) {
-    // Blankrad mellan egen text och citat/signatur, som Thunderbird gör.
-    const sep = doc.createElement("div");
-    sep.appendChild(doc.createElement("br"));
-    frag.appendChild(sep);
+    // P-element har Thunderbirds naturliga styckeavstånd före den skyddade
+    // signaturen/citatet. En extra tom DIV skulle ge dubbelt avstånd. Behåll
+    // en separator endast som försvar för ett tomt ersättningsresultat.
+    if (lastWrapper?.tagName !== "P") {
+      const sep = doc.createElement("div");
+      sep.appendChild(doc.createElement("br"));
+      frag.appendChild(sep);
+    }
     doc.body.insertBefore(frag, boundary);
   } else {
     doc.body.appendChild(frag);
   }
+}
+
+function createParagraphElement(doc, template) {
+  if (!template) return doc.createElement("p");
+  if (template?.tagName === "P") return template.cloneNode(false);
+  const paragraph = doc.createElement("p");
+  if (template) {
+    for (const attr of template.attributes) {
+      if (["style", "dir", "lang"].includes(attr.name.toLowerCase())) {
+        paragraph.setAttribute(attr.name, attr.value);
+      }
+    }
+  }
+  return paragraph;
 }
 
 // Models conventionally use one empty line to mark a paragraph in plain text.

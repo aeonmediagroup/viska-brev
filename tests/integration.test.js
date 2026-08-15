@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createAutosave } from "../src/lib/autosave.js";
-import { joinPlain, patchHtmlText, splitHtml, splitPlain } from "../src/lib/quote-splitter.js";
+import { joinHtml, joinPlain, patchHtmlText, splitHtml, splitPlain } from "../src/lib/quote-splitter.js";
 import { streamChat as streamSglang } from "../src/providers/sglang.js";
 import { streamChat as streamOllama } from "../src/providers/ollama.js";
 import { streamOpenAi } from "../src/providers/openai-compatible.js";
@@ -31,25 +31,27 @@ describe("state and message integration", () => {
     expect(result.ok).toBe(true); expect(result.html).toContain('href="https://example.test"'); expect(result.html).toContain("<b>now</b>"); expect(result.html).toContain("moz-signature");
   });
 
-  it("uses normal Thunderbird paragraphs instead of empty wrappers for dictated text", () => {
+  it("uses semantic paragraphs and no extra separator before a protected signature", () => {
     const html = '<div style="font-family: sans-serif">Tjena Kalle, hur är läget idag? Jag tänkte att vi skulle ut och käka lite mat. Apropa golfbanan, den måste vi klippa nu.</div><div class="moz-signature">-- <br>Olle</div>';
     const corrected = "Tjena Kalle,\n\nHur är läget idag? Jag tänkte att vi skulle ut och käka lite mat.\n\nApropå golfbanan: den måste vi klippa nu.\n\nHälsningar från Olle.";
     const result = patchHtmlText(html, splitHtml(html).ownText, corrected);
     expect(result).toMatchObject({ ok: true, mode: "ordinary-paragraphs" });
-    expect(result.html).toContain('<div style="font-family: sans-serif">Tjena Kalle,</div><div style="font-family: sans-serif">Hur är läget idag?');
+    expect(result.html).toContain('<p style="font-family: sans-serif">Tjena Kalle,</p><p style="font-family: sans-serif">Hur är läget idag?');
     expect(result.html).not.toContain('<div style="font-family: sans-serif"><br></div>');
-    expect(result.html).toContain('<div style="font-family: sans-serif">Hälsningar från Olle.</div><div><br></div><div class="moz-signature">');
+    expect(result.html).toContain('<p style="font-family: sans-serif">Hälsningar från Olle.</p><div class="moz-signature">');
+    expect(result.html).not.toContain('Hälsningar från Olle.</p><div><br></div>');
     expect(result.html).toContain('<div class="moz-signature">-- <br>Olle</div>');
     expect(splitHtml(result.html).ownText).toBe(corrected.replace(/\n\n/g, "\n"));
   });
 
-  it("does not insert empty DIV/P wrappers between ordinary dictated paragraphs", () => {
+  it("turns a DIV draft into non-empty P siblings for each dictated paragraph", () => {
     const html = "<div>Tjena Kalle, hur är läget idag? Jag tänkte på två saker. Först behöver vi boka mötet. Sedan kan vi prata om budgeten. Hälsningar från Olle.</div>";
     const corrected = "Tjena Kalle,\n\nHur är läget idag? Jag tänkte på två saker.\n\nFörst behöver vi boka mötet. Sedan kan vi prata om budgeten.\n\nHälsningar från Olle.";
     const result = patchHtmlText(html, splitHtml(html).ownText, corrected);
     const doc = new DOMParser().parseFromString(result.html, "text/html");
 
     expect(result).toMatchObject({ ok: true, mode: "ordinary-paragraphs" });
+    expect(Array.from(doc.body.children).map((node) => node.tagName)).toEqual(["P", "P", "P", "P"]);
     expect(Array.from(doc.body.children).map((node) => node.textContent)).toEqual([
       "Tjena Kalle,",
       "Hur är läget idag? Jag tänkte på två saker.",
@@ -57,6 +59,46 @@ describe("state and message integration", () => {
       "Hälsningar från Olle."
     ]);
     expect(Array.from(doc.body.querySelectorAll("div, p")).every((node) => node.textContent.trim())).toBe(true);
+  });
+
+  it("keeps P templates, safe attributes, and a soft newline inside one P", () => {
+    const html = '<p dir="ltr" style="font-family: sans-serif">Hej Kalle, första raden.</p>';
+    const corrected = "Hej Kalle, första raden.\nAndra raden.\n\nEtt nytt stycke.";
+    const result = patchHtmlText(html, splitHtml(html).ownText, corrected);
+    const doc = new DOMParser().parseFromString(result.html, "text/html");
+    const paragraphs = Array.from(doc.body.children);
+
+    expect(result).toMatchObject({ ok: true, mode: "ordinary-paragraphs" });
+    expect(paragraphs.map((node) => node.tagName)).toEqual(["P", "P"]);
+    expect(paragraphs[0].getAttribute("dir")).toBe("ltr");
+    expect(paragraphs[0].getAttribute("style")).toBe("font-family: sans-serif");
+    expect(paragraphs[0].innerHTML).toBe("Hej Kalle, första raden.<br>Andra raden.");
+    expect(paragraphs.every((node) => node.textContent.trim())).toBe(true);
+  });
+
+  it("keeps a protected citation directly after the final generated P", () => {
+    const html = '<div>Hej Kalle, vi ses snart.</div><blockquote type="cite">Citerad text</blockquote>';
+    const corrected = "Hej Kalle,\n\nVi ses snart.";
+    const result = patchHtmlText(html, splitHtml(html).ownText, corrected);
+    const doc = new DOMParser().parseFromString(result.html, "text/html");
+
+    expect(result).toMatchObject({ ok: true, mode: "ordinary-paragraphs" });
+    expect(Array.from(doc.body.children).map((node) => node.tagName)).toEqual(["P", "P", "BLOCKQUOTE"]);
+    expect(doc.body.lastElementChild.outerHTML).toBe('<blockquote type="cite">Citerad text</blockquote>');
+    expect(result.html).not.toContain("</p><div><br></div><blockquote");
+  });
+
+  it("uses non-empty P siblings for the explicit plain fallback without a separator", () => {
+    const html = '<div class="moz-signature">-- <br>Olle</div>';
+    const result = joinHtml(html, "Korrigerad text.\n\nAndra stycket.");
+    const doc = new DOMParser().parseFromString(result, "text/html");
+    expect(Array.from(doc.body.children).map((node) => node.tagName)).toEqual(["P", "P", "DIV"]);
+    expect(Array.from(doc.body.querySelectorAll("p")).map((node) => node.textContent)).toEqual([
+      "Korrigerad text.",
+      "Andra stycket."
+    ]);
+    expect(result).toContain("<p>Andra stycket.</p><div class=\"moz-signature\">");
+    expect(result).not.toContain("<div><br></div><div class=\"moz-signature\">");
   });
 
   it("keeps the explicit fallback for structural reflow with rich inline HTML", () => {
