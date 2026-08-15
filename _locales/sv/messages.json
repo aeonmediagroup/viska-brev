@@ -52,8 +52,8 @@
   "warnDraftChanged": { "message": "Utkastet ändrades under korrekturläsningen. Ersätt skriver över dina senare ändringar." },
 
   "errNothingToProofread": { "message": "Inget att korrekturläsa — skriv lite text ovanför citatet först." },
-  "errOllamaDown": { "message": "Ollama verkar inte vara igång." },
-  "errOllamaDownHint": { "message": "Starta med: systemctl start ollama — eller installera från https://ollama.com. Försök sedan igen." },
+  "errOllamaDown": { "message": "Ollama kan inte nås eller blockerar Thunderbird." },
+  "errOllamaDownHint": { "message": "Starta Ollama och tillåt Thunderbird med OLLAMA_ORIGINS=moz-extension://*. Starta sedan om Ollama och försök igen." },
   "errHostPermission": { "message": "Thunderbird saknar behörighet att nå den här Ollama-servern." },
   "errHostPermissionHint": { "message": "Öppna Inställningar → Lokal — Ollama och klicka \"Testa anslutning\" för att bevilja åtkomst till serveradressen." },
   "errCors": { "message": "Ollama kör men blockerar anrop från Thunderbird (CORS)." },

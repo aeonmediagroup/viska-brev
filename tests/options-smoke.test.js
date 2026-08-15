@@ -26,4 +26,31 @@ describe("options page startup", () => {
     expect(document.querySelectorAll(".provider-card")).toHaveLength(4);
     expect(document.querySelector("#prompt-fields textarea")).not.toBeNull();
   });
+
+  it("switches prompt language with selected ARIA state and all prompt fields", async () => {
+    const html = await readFile("viska-brev/options/options.html", "utf8");
+    document.documentElement.innerHTML = html;
+    await import("../options/options.js");
+    await vi.waitFor(() => expect(document.querySelectorAll("#prompt-fields textarea")).toHaveLength(3));
+    document.querySelector("#tab-en").click();
+    expect(document.querySelector("#tab-en").getAttribute("aria-selected")).toBe("true");
+    expect(document.querySelector("#tab-sv").getAttribute("aria-selected")).toBe("false");
+    expect(document.querySelector("#prompt-fields").getAttribute("aria-labelledby")).toBe("tab-en");
+    expect(document.querySelectorAll("#prompt-fields textarea")).toHaveLength(3);
+    expect(document.querySelector('[data-level="grammar"]').value).toContain("dictated one-paragraph");
+  });
+
+  it("shows an immediate, provider-specific connection status and restores the button", async () => {
+    const html = await readFile("viska-brev/options/options.html", "utf8");
+    document.documentElement.innerHTML = html;
+    await import("../options/options.js");
+    await vi.waitFor(() => expect(document.querySelector("#saved-indicator")?.textContent).toBe("Saved"));
+    const card = document.querySelector('[data-provider="ollama-cloud"]');
+    const button = card.querySelector('[data-action="test"]');
+    button.click();
+    expect(button.disabled).toBe(true);
+    expect(card.querySelector(".connection-status").textContent).toBe("Testing connection…");
+    await vi.waitFor(() => expect(button.disabled).toBe(false));
+    expect(card.querySelector(".connection-status").textContent).toContain("Ollama Cloud authentication failed");
+  });
 });

@@ -52,8 +52,8 @@
   "warnDraftChanged": { "message": "The draft was edited while proofreading. Replacing will overwrite your later edits." },
 
   "errNothingToProofread": { "message": "Nothing to proofread — write some text above the quote first." },
-  "errOllamaDown": { "message": "Ollama does not seem to be running." },
-  "errOllamaDownHint": { "message": "Start it with: systemctl start ollama — or install from https://ollama.com. Then try again." },
+  "errOllamaDown": { "message": "Ollama is unreachable or is blocking Thunderbird." },
+  "errOllamaDownHint": { "message": "Start Ollama and allow Thunderbird with OLLAMA_ORIGINS=moz-extension://*, then restart Ollama and try again." },
   "errHostPermission": { "message": "Thunderbird lacks permission to reach this Ollama server." },
   "errHostPermissionHint": { "message": "Open Settings → Local — Ollama and click \"Test connection\" to grant access to the server address." },
   "errCors": { "message": "Ollama is running but blocks requests from Thunderbird (CORS)." },

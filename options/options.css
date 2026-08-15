@@ -49,6 +49,14 @@ main {
 #saved-indicator.saving { color: var(--warn-fg); }
 #saved-indicator.ok, .connection-status.ok { color: var(--ok); }
 #saved-indicator.err, .connection-status.err { color: var(--err); }
+.connection-status.running { color: var(--warn-fg); }
+.connection-status.running::before {
+  content: "↻";
+  display: inline-block;
+  margin-right: 5px;
+  animation: connection-spin 0.9s linear infinite;
+}
+@keyframes connection-spin { to { transform: rotate(360deg); } }
 .provider-card { border-top: 1px solid var(--border); padding: 16px 0; }
 .provider-card:first-of-type { border-top: 0; }
 .provider-card h3 { margin: 0 0 12px; }
@@ -107,6 +115,7 @@ button {
   white-space: nowrap;
 }
 button:hover { border-color: var(--accent); }
+button:disabled { cursor: progress; opacity: 0.62; }
 
 .inline { display: flex; gap: 8px; align-items: center; }
 .inline select { flex: 1; }
