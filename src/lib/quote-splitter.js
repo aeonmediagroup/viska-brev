@@ -73,8 +73,9 @@ export function splitHtml(html) {
   };
 }
 
-// Bygger ny body-HTML: egen region ersätts av newText (en <div> per rad,
-// tom rad → <div><br></div>), allt från gränsen och nedåt lämnas orört.
+// Bygger ny body-HTML: modellens tomrad-separerade stycken blir vanliga
+// Thunderbird-stycken (en <div>/<p> per stycke), utan tomma wrappers mellan
+// dem. Allt från citat-/signaturgränsen och nedåt lämnas orört.
 export function joinHtml(html, newText) {
   const doc = new DOMParser().parseFromString(html || "", "text/html");
   const boundary = findBoundary(doc);
@@ -201,10 +202,9 @@ function hasOnlyTextAndBreaks(node) {
 function replaceOwnHtmlRegion(doc, region, boundary, newText, template = null) {
   for (const node of region) node.remove();
   const frag = doc.createDocumentFragment();
-  for (const line of newText.split("\n")) {
+  for (const text of htmlParagraphs(newText)) {
     const paragraph = template?.cloneNode(false) || doc.createElement("div");
-    if (line === "") paragraph.appendChild(doc.createElement("br"));
-    else paragraph.textContent = line;
+    appendParagraphText(doc, paragraph, text);
     frag.appendChild(paragraph);
   }
   if (boundary) {
@@ -215,6 +215,25 @@ function replaceOwnHtmlRegion(doc, region, boundary, newText, template = null) {
     doc.body.insertBefore(frag, boundary);
   } else {
     doc.body.appendChild(frag);
+  }
+}
+
+// Models conventionally use one empty line to mark a paragraph in plain text.
+// Thunderbird already gives neighbouring DIV/P elements normal paragraph
+// spacing, so emitting another empty DIV/P would turn one logical paragraph
+// break into two Enters and visibly excessive whitespace.
+function htmlParagraphs(text) {
+  return String(text || "")
+    .replace(/\r\n?/g, "\n")
+    .split(/\n[\t ]*\n+/)
+    .filter((paragraph) => paragraph.length > 0);
+}
+
+function appendParagraphText(doc, paragraph, text) {
+  const lines = text.split("\n");
+  for (let index = 0; index < lines.length; index++) {
+    if (index) paragraph.appendChild(doc.createElement("br"));
+    paragraph.appendChild(doc.createTextNode(lines[index]));
   }
 }
 

@@ -15,8 +15,9 @@ export default {
     "change that yields correct, fluent text. If the text is a dictated one-paragraph " +
     "email, split an opening greeting or direct address onto its own line even when body text follows it; " +
     "for example, turn 'Hi Sam, thanks for the meeting' into 'Hi Sam,' followed by a blank line and " +
-    "'Thanks for the meeting'. Arrange the body in logical topic paragraphs with a blank line between " +
-    "paragraphs and before an existing closing or signature. Do not invent a greeting or closing. Keep the " +
+    "'Thanks for the meeting'. Arrange the body in logical topic paragraphs. Mark each paragraph boundary with " +
+    "exactly one blank line, but never add extra empty lines or consecutive blank lines. Put an existing closing " +
+    "after the same single paragraph boundary. Do not invent a greeting or closing. Keep the " +
     "original language, meaning and tone. Do not rewrite quoted text or a signature. " +
     "Reply ONLY with the corrected text, without comments, quotation " +
     "marks or preamble.",
@@ -28,8 +29,9 @@ export default {
     "a dictated one-paragraph email, split an opening greeting or direct address onto its own line even when " +
     "body text follows it; for example, turn 'Hi Sam, thanks for the meeting' into 'Hi Sam,' followed by a " +
     "blank line and 'Thanks for the meeting'. Arrange the body into logical topic paragraphs with a blank " +
-    "line between paragraphs and before an existing closing or signature. Do not invent a greeting or closing. " +
-    "Keep the original language, meaning and tone. Do not rewrite " +
+    "line at each paragraph boundary, but never add extra empty lines or consecutive blank lines. Put an " +
+    "existing closing after the same single paragraph boundary. Do not invent a greeting or closing. Keep the " +
+    "original language, meaning and tone. Do not rewrite " +
     "quoted text or a signature. Reply ONLY with the rewritten " +
     "text, without comments, quotation marks or preamble."
 };

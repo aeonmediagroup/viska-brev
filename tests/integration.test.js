@@ -31,15 +31,32 @@ describe("state and message integration", () => {
     expect(result.ok).toBe(true); expect(result.html).toContain('href="https://example.test"'); expect(result.html).toContain("<b>now</b>"); expect(result.html).toContain("moz-signature");
   });
 
-  it("safely turns a normal Thunderbird one-paragraph draft into paragraphs", () => {
+  it("uses normal Thunderbird paragraphs instead of empty wrappers for dictated text", () => {
     const html = '<div style="font-family: sans-serif">Tjena Kalle, hur är läget idag? Jag tänkte att vi skulle ut och käka lite mat. Apropa golfbanan, den måste vi klippa nu.</div><div class="moz-signature">-- <br>Olle</div>';
     const corrected = "Tjena Kalle,\n\nHur är läget idag? Jag tänkte att vi skulle ut och käka lite mat.\n\nApropå golfbanan: den måste vi klippa nu.\n\nHälsningar från Olle.";
     const result = patchHtmlText(html, splitHtml(html).ownText, corrected);
     expect(result).toMatchObject({ ok: true, mode: "ordinary-paragraphs" });
-    expect(result.html).toContain('<div style="font-family: sans-serif">Tjena Kalle,</div><div style="font-family: sans-serif"><br></div>');
+    expect(result.html).toContain('<div style="font-family: sans-serif">Tjena Kalle,</div><div style="font-family: sans-serif">Hur är läget idag?');
+    expect(result.html).not.toContain('<div style="font-family: sans-serif"><br></div>');
     expect(result.html).toContain('<div style="font-family: sans-serif">Hälsningar från Olle.</div><div><br></div><div class="moz-signature">');
     expect(result.html).toContain('<div class="moz-signature">-- <br>Olle</div>');
-    expect(splitHtml(result.html).ownText).toBe(corrected);
+    expect(splitHtml(result.html).ownText).toBe(corrected.replace(/\n\n/g, "\n"));
+  });
+
+  it("does not insert empty DIV/P wrappers between ordinary dictated paragraphs", () => {
+    const html = "<div>Tjena Kalle, hur är läget idag? Jag tänkte på två saker. Först behöver vi boka mötet. Sedan kan vi prata om budgeten. Hälsningar från Olle.</div>";
+    const corrected = "Tjena Kalle,\n\nHur är läget idag? Jag tänkte på två saker.\n\nFörst behöver vi boka mötet. Sedan kan vi prata om budgeten.\n\nHälsningar från Olle.";
+    const result = patchHtmlText(html, splitHtml(html).ownText, corrected);
+    const doc = new DOMParser().parseFromString(result.html, "text/html");
+
+    expect(result).toMatchObject({ ok: true, mode: "ordinary-paragraphs" });
+    expect(Array.from(doc.body.children).map((node) => node.textContent)).toEqual([
+      "Tjena Kalle,",
+      "Hur är läget idag? Jag tänkte på två saker.",
+      "Först behöver vi boka mötet. Sedan kan vi prata om budgeten.",
+      "Hälsningar från Olle."
+    ]);
+    expect(Array.from(doc.body.querySelectorAll("div, p")).every((node) => node.textContent.trim())).toBe(true);
   });
 
   it("keeps the explicit fallback for structural reflow with rich inline HTML", () => {
