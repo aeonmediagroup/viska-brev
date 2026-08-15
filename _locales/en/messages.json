@@ -36,6 +36,8 @@
   "btnApplyAnyway": { "message": "Replace anyway" },
   "btnSettings": { "message": "Settings" },
   "btnCopy": { "message": "Copy" },
+  "btnCopyCorrected": { "message": "Copy corrected text" },
+  "btnReplacePlain": { "message": "Replace as plain paragraphs" },
   "copied": { "message": "Copied" },
 
   "statusConnecting": { "message": "Contacting $PROVIDER$…", "placeholders": { "PROVIDER": { "content": "$1" } } },

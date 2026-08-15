@@ -36,6 +36,8 @@
   "btnApplyAnyway": { "message": "Ersätt ändå" },
   "btnSettings": { "message": "Inställningar" },
   "btnCopy": { "message": "Kopiera" },
+  "btnCopyCorrected": { "message": "Kopiera korrigerad text" },
+  "btnReplacePlain": { "message": "Ersätt som rena stycken" },
   "copied": { "message": "Kopierat" },
 
   "statusConnecting": { "message": "Kontaktar $PROVIDER$…", "placeholders": { "PROVIDER": { "content": "$1" } } },

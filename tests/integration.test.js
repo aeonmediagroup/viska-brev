@@ -31,6 +31,24 @@ describe("state and message integration", () => {
     expect(result.ok).toBe(true); expect(result.html).toContain('href="https://example.test"'); expect(result.html).toContain("<b>now</b>"); expect(result.html).toContain("moz-signature");
   });
 
+  it("safely turns a normal Thunderbird one-paragraph draft into paragraphs", () => {
+    const html = '<div style="font-family: sans-serif">Tjena Kalle, hur är läget idag? Jag tänkte att vi skulle ut och käka lite mat. Apropa golfbanan, den måste vi klippa nu.</div><div class="moz-signature">-- <br>Olle</div>';
+    const corrected = "Tjena Kalle,\n\nHur är läget idag? Jag tänkte att vi skulle ut och käka lite mat.\n\nApropå golfbanan: den måste vi klippa nu.\n\nHälsningar från Olle.";
+    const result = patchHtmlText(html, splitHtml(html).ownText, corrected);
+    expect(result).toMatchObject({ ok: true, mode: "ordinary-paragraphs" });
+    expect(result.html).toContain('<div style="font-family: sans-serif">Tjena Kalle,</div><div style="font-family: sans-serif"><br></div>');
+    expect(result.html).toContain('<div style="font-family: sans-serif">Hälsningar från Olle.</div><div><br></div><div class="moz-signature">');
+    expect(result.html).toContain('<div class="moz-signature">-- <br>Olle</div>');
+    expect(splitHtml(result.html).ownText).toBe(corrected);
+  });
+
+  it("keeps the explicit fallback for structural reflow with rich inline HTML", () => {
+    const html = '<div>Hej <a href="https://example.test">Kalle</a>, vi ses i morgon.</div><div class="moz-signature">-- <br>Olle</div>';
+    const corrected = "Hej Kalle,\n\nVi ses i morgon.";
+    expect(patchHtmlText(html, splitHtml(html).ownText, corrected))
+      .toMatchObject({ ok: false, reason: "complex-html" });
+  });
+
   it("blocks structural flattening for changed lists/paragraph counts", () => {
     const html = "<ul><li>One</li><li>Two</li></ul><blockquote type=\"cite\">Quote</blockquote>";
     expect(patchHtmlText(html, splitHtml(html).ownText, "One combined line")).toMatchObject({ ok: false, reason: "complex-html" });

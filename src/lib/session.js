@@ -24,6 +24,7 @@ export function createJob(tabId, fields) {
     isPlainText: fields.isPlainText,
     ownSnapshot: fields.ownSnapshot,
     warnInline: fields.warnInline || false,
+    requiresPlainFallback: fields.requiresPlainFallback || false,
     resultText: "",
     error: null,
     controller: new AbortController()

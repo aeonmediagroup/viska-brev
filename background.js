@@ -169,9 +169,10 @@ async function runJob(tabId, { level, provider: providerId, backend, language })
   providerId ||= backend || prefs.activeProvider;
   const details = await messenger.compose.getComposeDetails(tabId);
   const isPlainText = details.isPlainText;
+  const raw = isPlainText ? details.plainTextBody : details.body;
   const split = isPlainText
-    ? splitter.splitPlain(details.plainTextBody)
-    : splitter.splitHtml(details.body);
+    ? splitter.splitPlain(raw)
+    : splitter.splitHtml(raw);
 
   if (!split.ownText) {
     const snapshot = errorSnapshot(tabId, "nothing-to-proofread");
@@ -253,6 +254,17 @@ async function runJob(tabId, { level, provider: providerId, backend, language })
     job.resultText = job.resultText.trim();
     if (!job.resultText) {
       throw new common.ProviderError("empty");
+    }
+
+    // Förhandsbedöm granskningens ersättningsväg. Själva racevakten görs
+    // fortfarande vid Ersätt, men panelen kan direkt visa när bara den
+    // uttryckliga rena-stycken-vägen är säker.
+    if (!isPlainText) {
+      job.requiresPlainFallback = !splitter.patchHtmlText(
+        raw,
+        split.ownText,
+        job.resultText
+      ).ok;
     }
 
     job.state = "review";

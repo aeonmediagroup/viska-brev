@@ -18,6 +18,7 @@ let tabId = null;
 let port = null;
 let draft = null; // från inspectDraft: {ownText, detected, inlineReplyDetected}
 let currentJob = null;
+let pendingPlainReplace = false;
 const choice = { level: "grammar", provider: "ollama", language: "auto" };
 let settingsCache = null;
 
@@ -38,6 +39,15 @@ function showView(name) {
   for (const v of VIEWS) {
     $(`view-${v}`).hidden = v !== name;
   }
+}
+
+function setComplexFallback(required) {
+  $("warn-complex-html").hidden = !required;
+  $("btn-replace-plain").hidden = !required;
+  $("btn-apply").disabled = required;
+  $("btn-apply").setAttribute("aria-disabled", String(required));
+  if (required) $("btn-apply").setAttribute("aria-describedby", "warn-complex-html");
+  else $("btn-apply").removeAttribute("aria-describedby");
 }
 
 function renderJob(job) {
@@ -64,6 +74,7 @@ function renderJob(job) {
     $("warn-draft-changed").hidden = true;
     $("btn-apply-anyway").hidden = true;
     $("btn-apply").hidden = false;
+    setComplexFallback(!!job.requiresPlainFallback);
     showView("review");
     return;
   }
@@ -153,10 +164,11 @@ async function run() {
   if (job) renderJob(job);
 }
 
-async function apply(force) {
-  const plain = !$("warn-complex-html").hidden && force;
+async function apply(force, plain = false) {
+  pendingPlainReplace = plain;
   const res = await messenger.runtime.sendMessage({ type: "apply", tabId, force, plain });
   if (res?.ok) {
+    pendingPlainReplace = false;
     showView("applied");
     setTimeout(() => window.close(), 1200);
   } else if (res?.reason === "draft-changed") {
@@ -164,8 +176,7 @@ async function apply(force) {
     $("btn-apply-anyway").hidden = false;
     $("btn-apply").hidden = true;
   } else if (res?.reason === "complex-html") {
-    $("warn-complex-html").hidden = false;
-    $("btn-replace-plain").hidden = false;
+    setComplexFallback(true);
   } else {
     showView("idle");
   }
@@ -236,15 +247,8 @@ async function init() {
     showView("idle");
   });
   $("btn-apply").addEventListener("click", () => apply(false));
-  $("btn-apply-anyway").addEventListener("click", () => apply(true));
-  $("btn-replace-plain").addEventListener("click", async () => {
-    const res = await messenger.runtime.sendMessage({ type: "apply", tabId, force: false, plain: true });
-    if (res?.ok) showView("applied");
-    else if (res?.reason === "draft-changed") {
-      $("warn-draft-changed").hidden = false;
-      $("btn-apply-anyway").hidden = false;
-    }
-  });
+  $("btn-apply-anyway").addEventListener("click", () => apply(true, pendingPlainReplace));
+  $("btn-replace-plain").addEventListener("click", () => apply(false, true));
   $("btn-copy-result").addEventListener("click", () => navigator.clipboard.writeText(currentJob?.resultText || ""));
   $("btn-discard").addEventListener("click", async () => {
     await messenger.runtime.sendMessage({ type: "discard", tabId });

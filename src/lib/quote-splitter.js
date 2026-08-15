@@ -78,28 +78,7 @@ export function splitHtml(html) {
 export function joinHtml(html, newText) {
   const doc = new DOMParser().parseFromString(html || "", "text/html");
   const boundary = findBoundary(doc);
-  for (const node of nodesBefore(doc.body, boundary)) {
-    node.remove();
-  }
-  const frag = doc.createDocumentFragment();
-  for (const line of newText.split("\n")) {
-    const div = doc.createElement("div");
-    if (line === "") {
-      div.appendChild(doc.createElement("br"));
-    } else {
-      div.textContent = line;
-    }
-    frag.appendChild(div);
-  }
-  if (boundary) {
-    // Blankrad mellan egen text och citat/signatur, som Thunderbird gör.
-    const sep = doc.createElement("div");
-    sep.appendChild(doc.createElement("br"));
-    frag.appendChild(sep);
-    doc.body.insertBefore(frag, boundary);
-  } else {
-    doc.body.appendChild(frag);
-  }
+  replaceOwnHtmlRegion(doc, nodesBefore(doc.body, boundary), boundary, newText);
   return doc.body.innerHTML;
 }
 
@@ -119,6 +98,11 @@ export function patchHtmlText(html, oldText, newText) {
   const oldLines = oldText.split("\n");
   const newLines = newText.split("\n");
   if (oldLines.length !== newLines.length) {
+    const template = ordinaryParagraphTemplate(doc, region);
+    if (template) {
+      replaceOwnHtmlRegion(doc, region, boundary, newText, template);
+      return { ok: true, html: doc.body.innerHTML, mode: "ordinary-paragraphs" };
+    }
     return { ok: false, reason: "complex-html" };
   }
 
@@ -134,7 +118,17 @@ export function patchHtmlText(html, oldText, newText) {
   const joined = textNodes.map((item) => item.nodeValue).join("");
   const compactOld = oldLines.join("");
   const compactNew = newLines.join("");
-  if (joined !== compactOld) return { ok: false, reason: "complex-html" };
+  if (joined !== compactOld) {
+    // Thunderbird may insert whitespace text nodes between otherwise ordinary
+    // <div>s. It is safe to rebuild those text-only wrappers, but not rich
+    // content such as links, bold text, lists, tables or inline replies.
+    const template = ordinaryParagraphTemplate(doc, region);
+    if (template) {
+      replaceOwnHtmlRegion(doc, region, boundary, newText, template);
+      return { ok: true, html: doc.body.innerHTML, mode: "ordinary-paragraphs" };
+    }
+    return { ok: false, reason: "complex-html" };
+  }
 
   const ranges = [];
   let total = 0;
@@ -158,6 +152,70 @@ export function patchHtmlText(html, oldText, newText) {
   }
   textNodes.forEach((item, index) => { item.nodeValue = output[index]; });
   return { ok: true, html: doc.body.innerHTML };
+}
+
+// Thunderbird's normal composer represents an unformatted draft as one or
+// more DIV/P wrappers and BRs. Those wrappers have no semantic content of
+// their own, so a model-created paragraph break can safely be represented by
+// new wrappers. Deliberately keep this narrow: as soon as an inline element,
+// list, table, unknown attribute or non-matching wrapper is present, callers
+// must use the explicit plain-paragraph fallback instead.
+function ordinaryParagraphTemplate(doc, region) {
+  const wrappers = [];
+  let hasTopLevelText = false;
+
+  for (const node of region) {
+    if (node.nodeType === Node.TEXT_NODE) {
+      if (node.nodeValue.trim()) hasTopLevelText = true;
+      continue;
+    }
+    if (node.nodeType !== Node.ELEMENT_NODE) return null;
+    if (node.tagName === "BR") continue;
+    if (node.tagName !== "DIV" && node.tagName !== "P") return null;
+    if (!hasOnlyOrdinaryAttributes(node) || !hasOnlyTextAndBreaks(node)) return null;
+    wrappers.push(node);
+  }
+
+  if (hasTopLevelText && wrappers.length) return null;
+  if (!wrappers.length) return doc.createElement("div");
+  const template = wrappers[0];
+  return wrappers.every((node) =>
+    node.tagName === template.tagName && node.attributes.length === template.attributes.length &&
+    Array.from(node.attributes).every((attr) => template.getAttribute(attr.name) === attr.value)
+  ) ? template : null;
+}
+
+function hasOnlyOrdinaryAttributes(node) {
+  return Array.from(node.attributes).every((attr) =>
+    ["style", "dir", "lang"].includes(attr.name.toLowerCase())
+  );
+}
+
+function hasOnlyTextAndBreaks(node) {
+  return Array.from(node.childNodes).every((child) =>
+    child.nodeType === Node.TEXT_NODE ||
+    (child.nodeType === Node.ELEMENT_NODE && child.tagName === "BR")
+  );
+}
+
+function replaceOwnHtmlRegion(doc, region, boundary, newText, template = null) {
+  for (const node of region) node.remove();
+  const frag = doc.createDocumentFragment();
+  for (const line of newText.split("\n")) {
+    const paragraph = template?.cloneNode(false) || doc.createElement("div");
+    if (line === "") paragraph.appendChild(doc.createElement("br"));
+    else paragraph.textContent = line;
+    frag.appendChild(paragraph);
+  }
+  if (boundary) {
+    // Blankrad mellan egen text och citat/signatur, som Thunderbird gör.
+    const sep = doc.createElement("div");
+    sep.appendChild(doc.createElement("br"));
+    frag.appendChild(sep);
+    doc.body.insertBefore(frag, boundary);
+  } else {
+    doc.body.appendChild(frag);
+  }
 }
 
 // Första citat-/signaturnodens förfader som är direkt barn till body.

@@ -13,8 +13,10 @@ export default {
     "the user's email text, and smooth out clearly broken sentence flow. Preserve " +
     "the author's word choice, tone and meaning where possible; make the smallest " +
     "change that yields correct, fluent text. If the text is a dictated one-paragraph " +
-    "email, put any existing greeting on its own line and arrange the body in logical paragraphs with " +
-    "a blank line between paragraphs and before the closing or signature. Keep the " +
+    "email, split an opening greeting or direct address onto its own line even when body text follows it; " +
+    "for example, turn 'Hi Sam, thanks for the meeting' into 'Hi Sam,' followed by a blank line and " +
+    "'Thanks for the meeting'. Arrange the body in logical topic paragraphs with a blank line between " +
+    "paragraphs and before an existing closing or signature. Do not invent a greeting or closing. Keep the " +
     "original language, meaning and tone. Do not rewrite quoted text or a signature. " +
     "Reply ONLY with the corrected text, without comments, quotation " +
     "marks or preamble.",
@@ -23,9 +25,11 @@ export default {
     "well-developed and polished: fix all errors, restructure awkward sentences, " +
     "and develop terse points into full, courteous phrasing. Stay faithful to the " +
     "author's intent and tone; do not invent facts not present in the text. If it is " +
-    "a dictated one-paragraph email, put any existing greeting on its own line and arrange the body into " +
-    "logical paragraphs with a blank line between paragraphs and before the closing " +
-    "or signature. Keep the original language, meaning and tone. Do not rewrite " +
+    "a dictated one-paragraph email, split an opening greeting or direct address onto its own line even when " +
+    "body text follows it; for example, turn 'Hi Sam, thanks for the meeting' into 'Hi Sam,' followed by a " +
+    "blank line and 'Thanks for the meeting'. Arrange the body into logical topic paragraphs with a blank " +
+    "line between paragraphs and before an existing closing or signature. Do not invent a greeting or closing. " +
+    "Keep the original language, meaning and tone. Do not rewrite " +
     "quoted text or a signature. Reply ONLY with the rewritten " +
     "text, without comments, quotation marks or preamble."
 };
