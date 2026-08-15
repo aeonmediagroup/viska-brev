@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <h1 data-i18n="extName"></h1>
+    <button id="btn-settings" class="icon-btn" data-i18n-title="btnSettings">⚙</button>
+  </header>
+
+  <!-- Idle: välj nivå/språk/backend och kör -->
+  <section id="view-idle" hidden>
+    <div class="field-label" data-i18n="optDefaultLevel"></div>
+    <div class="segmented" id="seg-level">
+      <button data-value="spelling" data-i18n="levelSpelling" data-i18n-title="levelSpellingDesc"></button>
+      <button data-value="grammar" data-i18n="levelGrammar" data-i18n-title="levelGrammarDesc"></button>
+      <button data-value="extend" data-i18n="levelExtend" data-i18n-title="levelExtendDesc"></button>
+    </div>
+
+    <div class="row">
+      <div class="col">
+        <label class="field-label" for="provider-select">Provider and model</label>
+        <select id="provider-select"></select>
+      </div>
+      <div class="col">
+        <div class="field-label" data-i18n="optLangPref"></div>
+        <div class="segmented" id="seg-language">
+          <button data-value="auto" id="btn-lang-auto" data-i18n="langAuto"></button>
+          <button data-value="sv">SV</button>
+          <button data-value="en">EN</button>
+        </div>
+      </div>
+    </div>
+
+    <p id="warn-inline" class="warning" data-i18n="warnInlineReply" hidden></p>
+    <p id="idle-error" class="warning" hidden></p>
+
+    <p id="config-warning" class="warning" hidden></p>
+    <button id="btn-run" class="primary" data-i18n="btnRun"></button>
+  </section>
+
+  <!-- Running: streamande text -->
+  <section id="view-running" hidden>
+    <p id="running-status" class="status" role="status" aria-live="polite"></p>
+    <p id="retry-status" class="warning" role="status" aria-live="assertive" hidden></p>
+    <pre id="stream-output"></pre>
+    <button id="btn-cancel" data-i18n="btnCancel"></button>
+  </section>
+
+  <!-- Review: diffgranskning -->
+  <section id="view-review" hidden>
+    <div class="review-header">
+      <strong data-i18n="reviewTitle"></strong>
+      <span id="diff-stats"></span>
+    </div>
+    <div id="diff-view"></div>
+    <p id="warn-draft-changed" class="warning" data-i18n="warnDraftChanged" hidden></p>
+    <p id="warn-complex-html" class="warning" data-i18n="warnComplexHtml" hidden></p>
+    <div class="btn-row">
+      <button id="btn-apply" class="primary" data-i18n="btnApply"></button>
+      <button id="btn-apply-anyway" class="danger" data-i18n="btnApplyAnyway" hidden></button>
+      <button id="btn-discard" data-i18n="btnDiscard"></button>
+    </div>
+    <div class="btn-row"><button id="btn-copy-result">Copy corrected text</button><button id="btn-replace-plain" hidden>Replace as plain paragraphs</button></div>
+  </section>
+
+  <!-- Error -->
+  <section id="view-error" hidden>
+    <p id="error-message" class="error-text"></p>
+    <p id="error-hint" class="hint"></p>
+    <details><summary>Sanitized diagnostics</summary><pre id="diagnostics"></pre><button id="btn-copy-diagnostics">Copy diagnostics</button></details>
+    <div id="error-command-box" hidden>
+      <code id="error-command"></code>
+      <button id="btn-copy-command" data-i18n="btnCopy"></button>
+    </div>
+    <div class="btn-row">
+      <button id="btn-retry" class="primary" data-i18n="btnRetry"></button>
+      <button id="btn-error-back" data-i18n="btnDiscard"></button>
+    </div>
+  </section>
+
+  <!-- Applied -->
+  <section id="view-applied" hidden>
+    <p class="applied" data-i18n="appliedOk"></p>
+  </section>
+
+  <script type="module" src="panel.js"></script>
+</body>
+</html>

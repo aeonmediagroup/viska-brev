@@ -1,0 +1,84 @@
+import { describe, expect, it, vi } from "vitest";
+import { createAutosave } from "../src/lib/autosave.js";
+import { joinPlain, patchHtmlText, splitHtml, splitPlain } from "../src/lib/quote-splitter.js";
+import { streamChat as streamSglang } from "../src/providers/sglang.js";
+import { streamChat as streamOllama } from "../src/providers/ollama.js";
+import { streamOpenAi } from "../src/providers/openai-compatible.js";
+import { classifyHttpStatus, streamLines } from "../src/providers/common.js";
+
+const stream = (parts) => new ReadableStream({ start(controller) { for (const part of parts) controller.enqueue(new TextEncoder().encode(part)); controller.close(); } });
+
+describe("state and message integration", () => {
+  it("merges rapid autosave changes into the complete latest form", async () => {
+    const saved = [];
+    const autosave = createAutosave(async (value) => saved.push(structuredClone(value)), { provider: "ollama", model: "a" });
+    autosave.update({ provider: "sglang" }); autosave.update({ model: "qwen" }); autosave.update({ language: "sv" });
+    await autosave.flush();
+    expect(saved.at(-1)).toEqual({ provider: "sglang", model: "qwen", language: "sv" });
+  });
+
+  it("preserves plain signatures, quoted mail, and forwarded tails byte-for-byte", () => {
+    for (const body of ["Hej fel\n\n-- \nAnna", "Hej fel\nOn July 2, 2026 Ada wrote:\n> old", "Hej fel\n> forwarded\n> body"]) {
+      const split = splitPlain(body); const joined = joinPlain(split, "Hej rätt");
+      expect(joined.slice(joined.indexOf("\n"))).toBe(body.slice(body.indexOf("\n")));
+    }
+  });
+
+  it("patches links and bold text while retaining citations and signatures", () => {
+    const html = '<div>Visit <a href="https://example.test">example</a> <b>now</b></div><div class="moz-signature">-- <br>Anna</div>';
+    const oldText = splitHtml(html).ownText;
+    const result = patchHtmlText(html, oldText, "Please visit example now");
+    expect(result.ok).toBe(true); expect(result.html).toContain('href="https://example.test"'); expect(result.html).toContain("<b>now</b>"); expect(result.html).toContain("moz-signature");
+  });
+
+  it("blocks structural flattening for changed lists/paragraph counts", () => {
+    const html = "<ul><li>One</li><li>Two</li></ul><blockquote type=\"cite\">Quote</blockquote>";
+    expect(patchHtmlText(html, splitHtml(html).ownText, "One combined line")).toMatchObject({ ok: false, reason: "complex-html" });
+  });
+
+  it("detects inline replies after a protected citation", () => {
+    expect(splitHtml('<div>Top</div><blockquote type="cite">Quote</blockquote><div>Inline reply</div>').inlineReplyDetected).toBe(true);
+  });
+});
+
+describe("remaining provider contracts", () => {
+  it("uses optional Bearer auth and /models-compatible SGLang chat endpoint", async () => {
+    let request; vi.stubGlobal("fetch", async (url, init) => { request = { url, init }; return new Response(stream(['data: {"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n'])); });
+    const result=[]; for await (const event of streamSglang({ baseUrl:"http://localhost:30000/v1", apiKey:"optional", model:"qwen", system:"s", text:"t" })) result.push(event.piece);
+    expect(result).toEqual(["ok"]); expect(request.url).toBe("http://localhost:30000/v1/chat/completions"); expect(request.init.headers.Authorization).toBe("Bearer optional");
+  });
+
+  it("uses fixed Ollama Cloud paths and requires Bearer auth", async () => {
+    let request; vi.stubGlobal("fetch", async (url, init) => { request={url,init}; return new Response(stream(['{"message":{"content":"ok"},"done":true}\n'])); });
+    const result=[]; for await (const event of streamOllama({ provider:"ollama-cloud", baseUrl:"https://ollama.com/api", apiKey:"cloud", model:"m", system:"s", text:"t" })) result.push(event.piece);
+    expect(result).toEqual(["ok"]); expect(request.url).toBe("https://ollama.com/api/chat"); expect(request.init.headers.Authorization).toBe("Bearer cloud");
+  });
+
+  it.each([
+    [401, "auth"], [402, "credits"], [404, "model-missing"], [429, "rate-limit"], [503, "provider-unavailable"]
+  ])("maps HTTP %i to an actionable typed error", (status, code) => expect(classifyHttpStatus(status).code).toBe(code));
+
+  it.each([
+    ['data: {"choices":[{"delta":{"reasoning":"thinking"},"finish_reason":"length"}]}\n\ndata: [DONE]\n\n', "token-limit"],
+    ['data: {"choices":[{"delta":{"reasoning_content":"thinking"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n', "reasoning-only"],
+    ['data: {"choices":[{"delta":{},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n', "empty"],
+    ['data: {"error":{"type":"rate_limit","message":"slow down"}}\n\n', "rate-limit"],
+    ['data: {"choices":[{"delta":{"content":"partial"}}]}\n\n', "interrupted"]
+  ])("classifies OpenAI stream terminal states without unsafe retry", async (payload, code) => {
+    vi.stubGlobal("fetch", async () => new Response(stream([payload])));
+    let caught; try { for await (const _ of streamOpenAi({ baseUrl:"https://api.test/v1", model:"m", system:"s", text:"t", provider:"test" })) { /* consume */ } } catch (error) { caught=error; }
+    expect(caught?.code).toBe(code);
+  });
+
+  it("distinguishes first-token timeout from user cancellation", async () => {
+    const stalled = () => new ReadableStream({ start() {} });
+    let timedOut; try { for await (const _ of streamLines(stalled(), { firstTokenTimeoutMs: 5, idleTimeoutMs: 5 })) { /* wait */ } } catch (error) { timedOut=error; }
+    expect(timedOut?.code).toBe("first-token-timeout");
+    const paused = new ReadableStream({ start(controller) { controller.enqueue(new TextEncoder().encode("first\n")); } });
+    let idle; try { for await (const _ of streamLines(paused, { firstTokenTimeoutMs: 100, idleTimeoutMs: 5 })) { /* wait */ } } catch (error) { idle=error; }
+    expect(idle?.code).toBe("idle-timeout");
+    const controller = new AbortController(); setTimeout(() => controller.abort(), 0);
+    let cancelled; try { for await (const _ of streamLines(stalled(), { signal: controller.signal, firstTokenTimeoutMs: 100 })) { /* wait */ } } catch (error) { cancelled=error; }
+    expect(cancelled?.code).toBe("cancelled");
+  });
+});
