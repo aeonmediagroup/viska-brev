@@ -118,5 +118,6 @@
   "errFirstTokenTimeout": { "message": "The provider did not start responding in time." },
   "errIdleTimeout": { "message": "The provider stopped responding before the stream completed." },
   "retryAnnouncement": { "message": "No visible text was returned after reasoning or output-budget exhaustion. Automatic retry 1/1…" },
-  "warnComplexHtml": { "message": "Formatting cannot be preserved safely. Copy the corrected text, or explicitly replace the editable area as plain paragraphs." }
+  "warnComplexHtml": { "message": "Formatting cannot be preserved safely. Copy the corrected text, or explicitly replace the editable area as plain paragraphs." },
+  "recommendedNoRetention": { "message": "Recommended · no data retention" }
 }

@@ -4,6 +4,7 @@ import { requestHostPermission, validateBaseUrl } from "../src/lib/host-permissi
 
 const $ = (id) => document.getElementById(id);
 const PROVIDER_LABELS = { ollama: "Ollama Server", "ollama-cloud": "Ollama Cloud", openrouter: "OpenRouter", sglang: "SGLang" };
+const i18n = (key, fallback) => { try { return globalThis.browser?.i18n?.getMessage(key) || fallback; } catch { return fallback; } };
 let state, promptLang = "sv", timer, queued = Promise.resolve();
 function merge(base, patch) { const out = { ...base }; for (const [key, value] of Object.entries(patch || {})) out[key] = value && typeof value === "object" && !Array.isArray(value) ? merge(base[key] || {}, value) : value; return out; }
 function saveStatus(text, kind = "") { const el = $("saved-indicator"); el.textContent = text; el.className = `${kind} show`; }
@@ -15,7 +16,14 @@ async function connect(card, modelsOnly = false) { const id = card.dataset.provi
 function renderPrompts() { const root = $("prompt-fields"); const labels = { spelling: "Spelling", grammar: "Grammar", extend: "Expanded" }; root.textContent = ""; for (const level of LEVELS) { const wrap = document.createElement("div"); const head = document.createElement("div"); const label = document.createElement("strong"); const reset = document.createElement("button"); const area = document.createElement("textarea"); wrap.className = "prompt-field"; head.className = "head"; label.textContent = labels[level]; reset.type = "button"; reset.textContent = "Reset"; area.dataset.level = level; area.setAttribute("aria-label", `${labels[level]} prompt (${promptLang === "sv" ? "Swedish" : "English"})`); area.value = state.promptOverrides?.[promptLang]?.[level] || DEFAULT_PROMPTS[promptLang][level]; area.addEventListener("input", () => schedule({ promptOverrides: { [promptLang]: { [level]: area.value === DEFAULT_PROMPTS[promptLang][level] ? "" : area.value } } })); reset.addEventListener("click", () => { area.value = DEFAULT_PROMPTS[promptLang][level]; area.dispatchEvent(new Event("input")); }); head.append(label, reset); wrap.append(head, area); root.append(wrap); } }
 function selectPromptLanguage(lang) { promptLang = lang; for (const candidate of ["sv", "en"]) { const tab = $("tab-" + candidate); const selected = candidate === lang; tab.classList.toggle("active", selected); tab.setAttribute("aria-selected", String(selected)); tab.tabIndex = selected ? 0 : -1; } $("prompt-fields").setAttribute("aria-labelledby", "tab-" + lang); renderPrompts(); }
 function bind(id, patcher) { const el = $(id); const event = el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input"; el.addEventListener(event, () => patcher(el.type === "checkbox" ? el.checked : el.value.trim())); }
+function markRecommended() {
+  const label = i18n("recommendedNoRetention", "Recommended · no data retention");
+  $("ollama-cloud-badge").textContent = label;
+  const option = $("opt-ollama-cloud");
+  option.textContent = `${option.textContent} — ${label}`;
+}
 async function init() {
+  markRecommended();
   state = await getSettings();
   const values = { "active-provider": state.activeProvider, "default-level": state.defaultLevel, "language-preference": state.languagePreference, "ollama-url": state.ollama.baseUrl, "ollama-model": state.ollama.model, "ollama-cloud-key": state.ollamaCloud.apiKey, "ollama-cloud-model": state.ollamaCloud.model, "openrouter-key": state.openrouter.apiKey, "openrouter-model": state.openrouter.model, "openrouter-provider": state.openrouter.provider || "", "openrouter-reasoning": state.openrouter.reasoning || "auto", "sglang-url": state.sglang.baseUrl, "sglang-key": state.sglang.apiKey, "sglang-model": state.sglang.model };
   for (const [id, value] of Object.entries(values)) $(id).value = value;

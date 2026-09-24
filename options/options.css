@@ -61,6 +61,17 @@ main {
 .provider-card:first-of-type { border-top: 0; }
 .provider-card h3 { margin: 0 0 12px; }
 .provider-card small { color: var(--muted); font-weight: normal; }
+.badge-recommended {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--on-accent);
+  background: var(--accent);
+  border-radius: 999px;
+  padding: 2px 8px;
+  vertical-align: middle;
+}
+.badge-recommended:empty { display: none; }
 .secret { display: flex; gap: 6px; }
 .secret input { flex: 1; }
 .connection-status { font-size: 13px; }

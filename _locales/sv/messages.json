@@ -118,5 +118,6 @@
   "errFirstTokenTimeout": { "message": "Leverantören började inte svara i tid." },
   "errIdleTimeout": { "message": "Leverantören slutade svara innan strömmen blev klar." },
   "retryAnnouncement": { "message": "Ingen synlig text returnerades efter resonemang eller uttömd svarsbudget. Automatiskt försök 1/1…" },
-  "warnComplexHtml": { "message": "Formateringen kan inte bevaras säkert. Kopiera den korrigerade texten eller ersätt uttryckligen den redigerbara delen med rena stycken." }
+  "warnComplexHtml": { "message": "Formateringen kan inte bevaras säkert. Kopiera den korrigerade texten eller ersätt uttryckligen den redigerbara delen med rena stycken." },
+  "recommendedNoRetention": { "message": "Rekommenderas · ingen datalagring" }
 }

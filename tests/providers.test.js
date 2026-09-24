@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { migrateSettings } from "../src/lib/settings.js";
+import { DEFAULTS, migrateSettings } from "../src/lib/settings.js";
 import { sanitizeDiagnostics } from "../src/lib/diagnostics.js";
 import { classifyCompletion, outputBudget, shouldRetry, sseEvents } from "../src/providers/common.js";
 import { buildProviderRouting } from "../src/providers/openrouter.js";
@@ -29,4 +29,18 @@ describe("Viska Brev provider core", () => {
     const result = []; for await (const chunk of streamOllama({ baseUrl: "http://localhost:11434", model: "m", system: "s", text: "t" })) result.push(chunk.piece);
     globalThis.fetch = oldFetch; expect(result.join("")).toBe("Hej!"); expect(request.headers.Authorization).toBeUndefined();
   });
+  it("disables reasoning for Ollama Cloud but not for a local server", async () => {
+    const oldFetch = globalThis.fetch; let cloudBody, localBody;
+    globalThis.fetch = async (_url, init) => { cloudBody = JSON.parse(init.body); return new Response(bytes(['{"message":{"content":"ok"},"done":true}\n'])); };
+    for await (const _ of streamOllama({ provider: "ollama-cloud", apiKey: "k", baseUrl: "https://ollama.com/api", model: "m", system: "s", text: "t" })) { /* drain */ }
+    globalThis.fetch = async (_url, init) => { localBody = JSON.parse(init.body); return new Response(bytes(['{"message":{"content":"ok"},"done":true}\n'])); };
+    for await (const _ of streamOllama({ baseUrl: "http://localhost:11434", model: "m", system: "s", text: "t" })) { /* drain */ }
+    globalThis.fetch = oldFetch;
+    expect(cloudBody.think).toBe(false);
+    expect(localBody).not.toHaveProperty("think");
+  });
+  it("keeps schema v2 settings the same when there is no schemaVersion migration needed for the model", () => { const s = migrateSettings({ schemaVersion: 2, ollamaCloud: { model: "qwen3:32b" } }); expect(s.schemaVersion).toBe(3); expect(s.ollamaCloud.model).toBe("qwen3:32b"); });
+  it("migrates the old gemma3 Ollama Cloud default to deepseek-v4.1-flash", () => { const s = migrateSettings({ schemaVersion: 2, ollamaCloud: { model: "gemma3" } }); expect(s.schemaVersion).toBe(3); expect(s.ollamaCloud.model).toBe("deepseek-v4.1-flash"); });
+  it("migrates a missing/empty Ollama Cloud model to deepseek-v4.1-flash", () => { const s = migrateSettings({ schemaVersion: 2, ollamaCloud: { model: "" } }); expect(s.ollamaCloud.model).toBe("deepseek-v4.1-flash"); expect(migrateSettings({ schemaVersion: 2 }).ollamaCloud.model).toBe("deepseek-v4.1-flash"); });
+  it("defaults fresh settings to deepseek-v4.1-flash on schema v3", () => { expect(DEFAULTS.schemaVersion).toBe(3); expect(DEFAULTS.ollamaCloud.model).toBe("deepseek-v4.1-flash"); const fresh = migrateSettings(undefined); expect(fresh.schemaVersion).toBe(3); expect(fresh.ollamaCloud.model).toBe("deepseek-v4.1-flash"); expect(migrateSettings({ schemaVersion: 3 }).ollamaCloud.model).toBe("deepseek-v4.1-flash"); });
 });
