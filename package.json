@@ -1,0 +1,15 @@
+{
+  "name": "viska-brev",
+  "version": "0.4.6",
+  "private": true,
+  "description": "Viska Brev, a Thunderbird proofreading extension.",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "build": "node scripts/build-xpi.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "vitest": "^3.2.4"
+  }
+}

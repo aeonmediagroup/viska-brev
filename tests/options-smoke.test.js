@@ -19,7 +19,7 @@ describe("options page startup", () => {
   });
 
   it("loads every settings section and reaches Saved state", async () => {
-    const html = await readFile("viska-brev/options/options.html", "utf8");
+    const html = await readFile("options/options.html", "utf8");
     document.documentElement.innerHTML = html;
     await import("../options/options.js");
     await vi.waitFor(() => expect(document.querySelector("#saved-indicator")?.textContent).toBe("Saved"));
@@ -28,7 +28,7 @@ describe("options page startup", () => {
   });
 
   it("switches prompt language with selected ARIA state and all prompt fields", async () => {
-    const html = await readFile("viska-brev/options/options.html", "utf8");
+    const html = await readFile("options/options.html", "utf8");
     document.documentElement.innerHTML = html;
     await import("../options/options.js");
     await vi.waitFor(() => expect(document.querySelectorAll("#prompt-fields textarea")).toHaveLength(3));
@@ -41,7 +41,7 @@ describe("options page startup", () => {
   });
 
   it("shows an immediate, provider-specific connection status and restores the button", async () => {
-    const html = await readFile("viska-brev/options/options.html", "utf8");
+    const html = await readFile("options/options.html", "utf8");
     document.documentElement.innerHTML = html;
     await import("../options/options.js");
     await vi.waitFor(() => expect(document.querySelector("#saved-indicator")?.textContent).toBe("Saved"));
