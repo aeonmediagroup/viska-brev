@@ -13,23 +13,23 @@
   <!-- Idle: välj nivå/språk/backend och kör -->
   <section id="view-idle" hidden>
     <div class="field-label" data-i18n="optDefaultLevel"></div>
-    <div class="segmented" id="seg-level">
-      <button data-value="spelling" data-i18n="levelSpelling" data-i18n-title="levelSpellingDesc"></button>
-      <button data-value="grammar" data-i18n="levelGrammar" data-i18n-title="levelGrammarDesc"></button>
-      <button data-value="extend" data-i18n="levelExtend" data-i18n-title="levelExtendDesc"></button>
+    <div class="segmented" id="seg-level" role="radiogroup" aria-label="Proofreading level" data-i18n-aria-label="optDefaultLevel">
+      <button role="radio" aria-checked="false" tabindex="-1" data-value="spelling" data-i18n="levelSpelling" data-i18n-title="levelSpellingDesc"></button>
+      <button role="radio" aria-checked="false" tabindex="-1" data-value="grammar" data-i18n="levelGrammar" data-i18n-title="levelGrammarDesc"></button>
+      <button role="radio" aria-checked="false" tabindex="-1" data-value="extend" data-i18n="levelExtend" data-i18n-title="levelExtendDesc"></button>
     </div>
 
     <div class="row">
       <div class="col">
-        <label class="field-label" for="provider-select">Provider and model</label>
+        <label class="field-label" for="provider-select"><span data-i18n="panelProviderModel"></span></label>
         <select id="provider-select"></select>
       </div>
       <div class="col">
         <div class="field-label" data-i18n="optLangPref"></div>
-        <div class="segmented" id="seg-language">
-          <button data-value="auto" id="btn-lang-auto" data-i18n="langAuto"></button>
-          <button data-value="sv">SV</button>
-          <button data-value="en">EN</button>
+        <div class="segmented" id="seg-language" role="radiogroup" aria-label="Language" data-i18n-aria-label="optLangPref">
+          <button role="radio" aria-checked="false" tabindex="-1" data-value="auto" id="btn-lang-auto" data-i18n="langAuto"></button>
+          <button role="radio" aria-checked="false" tabindex="-1" data-value="sv">SV</button>
+          <button role="radio" aria-checked="false" tabindex="-1" data-value="en">EN</button>
         </div>
       </div>
     </div>
@@ -56,11 +56,11 @@
       <span id="diff-stats"></span>
     </div>
     <div id="diff-view"></div>
-    <p id="warn-draft-changed" class="warning" data-i18n="warnDraftChanged" hidden></p>
+    <p id="warn-draft-changed" class="warning" data-i18n="warnDraftChanged" hidden></p><p id="confirm-replace-own" class="warning" hidden></p>
     <p id="warn-complex-html" class="warning" data-i18n="warnComplexHtml" hidden></p>
     <div class="btn-row">
       <button id="btn-apply" class="primary" data-i18n="btnApply"></button>
-      <button id="btn-apply-anyway" class="danger" data-i18n="btnApplyAnyway" hidden></button>
+      <button id="btn-proofread-again" class="primary" data-i18n="btnProofreadAgain" hidden></button><button id="btn-apply-anyway" class="danger" data-i18n="btnApplyAnyway" hidden></button>
       <button id="btn-discard" data-i18n="btnDiscard"></button>
     </div>
     <div class="btn-row"><button id="btn-copy-result" data-i18n="btnCopyCorrected"></button><button id="btn-replace-plain" data-i18n="btnReplacePlain" hidden></button></div>
@@ -70,7 +70,7 @@
   <section id="view-error" hidden>
     <p id="error-message" class="error-text"></p>
     <p id="error-hint" class="hint"></p>
-    <details><summary>Sanitized diagnostics</summary><pre id="diagnostics"></pre><button id="btn-copy-diagnostics">Copy diagnostics</button></details>
+    <details><summary data-i18n="panelDiagnostics"></summary><pre id="diagnostics"></pre><button id="btn-copy-diagnostics" data-i18n="panelCopyDiagnostics"></button></details>
     <div id="error-command-box" hidden>
       <code id="error-command"></code>
       <button id="btn-copy-command" data-i18n="btnCopy"></button>

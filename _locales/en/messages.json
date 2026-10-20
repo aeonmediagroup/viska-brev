@@ -1,123 +1,647 @@
 {
-  "extName": { "message": "Viska Brev" },
-  "extDesc": { "message": "Proofread your email drafts with a local AI model (Ollama) or the cloud (OpenRouter). Part of the Viska family. Your quoted text and signature are never touched." },
-  "composeActionTitle": { "message": "Proofread (Viska Brev)" },
-
-  "cmdOpenPanel": { "message": "Open proofreading panel" },
-  "cmdLevelSpelling": { "message": "Proofread: spelling only" },
-  "cmdLevelGrammar": { "message": "Proofread: grammar and flow" },
-  "cmdLevelExtend": { "message": "Proofread: extend and polish" },
-
-  "levelSpelling": { "message": "Spelling" },
-  "levelGrammar": { "message": "Grammar" },
-  "levelExtend": { "message": "Extend" },
-  "levelSpellingDesc": { "message": "Fix typos and punctuation only" },
-  "levelGrammarDesc": { "message": "Fix spelling, grammar and rough sentence flow" },
-  "levelExtendDesc": { "message": "Rewrite: develop and polish your draft" },
-
-  "menuRunSpelling": { "message": "Proofread now: spelling only" },
-  "menuRunGrammar": { "message": "Proofread now: grammar and flow" },
-  "menuRunExtend": { "message": "Proofread now: extend and polish" },
-  "menuOpenSettings": { "message": "Settings…" },
-
-  "backendLocal": { "message": "Local" },
-  "backendCloud": { "message": "Cloud" },
-  "backendLocalTip": { "message": "Ollama on this machine — nothing leaves your computer" },
-  "backendCloudTip": { "message": "OpenRouter — requires an API key in settings" },
-
-  "langAuto": { "message": "Auto" },
-  "langAutoDetected": { "message": "Auto ($LANG$)", "placeholders": { "LANG": { "content": "$1" } } },
-
-  "btnRun": { "message": "Proofread" },
-  "btnCancel": { "message": "Cancel" },
-  "btnApply": { "message": "Replace" },
-  "btnDiscard": { "message": "Discard" },
-  "btnRetry": { "message": "Retry" },
-  "btnApplyAnyway": { "message": "Replace anyway" },
-  "btnSettings": { "message": "Settings" },
-  "btnCopy": { "message": "Copy" },
-  "btnCopyCorrected": { "message": "Copy corrected text" },
-  "btnReplacePlain": { "message": "Replace as plain paragraphs" },
-  "copied": { "message": "Copied" },
-
-  "statusConnecting": { "message": "Contacting $PROVIDER$…", "placeholders": { "PROVIDER": { "content": "$1" } } },
-  "statusStreaming": { "message": "Proofreading with $MODEL$…", "placeholders": { "MODEL": { "content": "$1" } } },
-  "resultReadyTitle": { "message": "Result ready — click to review" },
-
-  "reviewTitle": { "message": "Review changes" },
-  "reviewChanges": { "message": "$COUNT$ changes", "placeholders": { "COUNT": { "content": "$1" } } },
-  "reviewOneChange": { "message": "1 change" },
-  "reviewNoChanges": { "message": "No changes — your text looks good!" },
-  "appliedOk": { "message": "Replaced ✓ (Ctrl+Z in the editor undoes)" },
-
-  "warnInlineReply": { "message": "Text below the quote was detected (inline reply). Only the text above the quote is proofread." },
-  "warnDraftChanged": { "message": "The draft was edited while proofreading. Replacing will overwrite your later edits." },
-
-  "errNothingToProofread": { "message": "Nothing to proofread — write some text above the quote first." },
-  "errOllamaDown": { "message": "Ollama is unreachable or is blocking Thunderbird." },
-  "errOllamaDownHint": { "message": "Start Ollama and allow Thunderbird with OLLAMA_ORIGINS=moz-extension://*, then restart Ollama and try again." },
-  "errHostPermission": { "message": "Thunderbird lacks permission to reach this Ollama server." },
-  "errHostPermissionHint": { "message": "Open Settings → Local — Ollama and click \"Test connection\" to grant access to the server address." },
-  "errCors": { "message": "Ollama is running but blocks requests from Thunderbird (CORS)." },
-  "errCorsHint": { "message": "Allow extension access by running the command below, then retry." },
-  "errModelMissing": { "message": "The model \"$MODEL$\" is not installed in Ollama.", "placeholders": { "MODEL": { "content": "$1" } } },
-  "errModelMissingHint": { "message": "Install it with the command below, or pick another model in settings." },
-  "errAuth": { "message": "OpenRouter rejected the API key." },
-  "errAuthHint": { "message": "Check the API key in settings." },
-  "errCredits": { "message": "OpenRouter reports insufficient credits." },
-  "errRateLimit": { "message": "OpenRouter rate limit reached — wait a moment and retry." },
-  "errTimeout": { "message": "No response within 120 seconds. The model may still be loading — try again." },
-  "errEmpty": { "message": "The model returned an empty response. Try again or switch model." },
-  "errProviderUnavailable": { "message": "The selected provider is not available for this model." },
-  "errProviderUnavailableHint": { "message": "Pick a different provider in settings, or allow a fallback provider." },
-  "errGeneric": { "message": "Something went wrong: $MSG$", "placeholders": { "MSG": { "content": "$1" } } },
-
-  "optTitle": { "message": "Viska Brev — Settings" },
-  "optSectionGeneral": { "message": "General" },
-  "optDefaultBackend": { "message": "Default backend" },
-  "optDefaultLevel": { "message": "Default level" },
-  "optLangPref": { "message": "Language for proofreading" },
-  "optLangAuto": { "message": "Auto-detect (Swedish/English)" },
-  "optLangSv": { "message": "Always Swedish" },
-  "optLangEn": { "message": "Always English" },
-
-  "optSectionOllama": { "message": "Local — Ollama" },
-  "optBaseUrl": { "message": "Server URL" },
-  "optModel": { "message": "Model" },
-  "optRefreshModels": { "message": "Refresh list" },
-  "optTestConnection": { "message": "Test connection" },
-  "optTesting": { "message": "Testing…" },
-  "optTestOk": { "message": "Connected ✓ — $COUNT$ models installed", "placeholders": { "COUNT": { "content": "$1" } } },
-  "optOllamaPullHint": { "message": "Install the recommended model in a terminal:" },
-  "optRemoteHint": { "message": "Ollama on another machine on your network? Enter its address (e.g. http://192.168.1.50:11434) and click Test connection to grant access. The server must be started with OLLAMA_HOST=0.0.0.0 and OLLAMA_ORIGINS=moz-extension://* — see docs/OLLAMA-SETUP.md." },
-
-  "optSectionOpenrouter": { "message": "Cloud — OpenRouter" },
-  "optProvider": { "message": "Data center / provider" },
-  "optProviderAuto": { "message": "Auto (OpenRouter decides)" },
-  "optPrivacy": { "message": "Block providers that store or train on my prompts" },
-  "optPrivacyHint": { "message": "Sends data_collection: \"deny\" — OpenRouter then routes only to providers with no data retention. Recommended for private email." },
-  "optAllowFallbacks": { "message": "Allow a fallback provider if the chosen one is unavailable" },
-  "optApiKey": { "message": "API key" },
-  "optApiKeyCaveat": { "message": "The key is stored unencrypted in Thunderbird's extension storage on this computer." },
-  "optApiKeyLink": { "message": "Create a key at openrouter.ai/keys" },
-  "optModelFree": { "message": "Model ID (e.g. google/gemma-3-12b-it)" },
-
-  "optSectionPrompts": { "message": "Proofreading levels (prompts)" },
-  "optPromptsIntro": { "message": "These instructions are sent to the model. Edit them freely — per language." },
-  "optPromptReset": { "message": "Reset to default" },
-  "optTabSwedish": { "message": "Swedish" },
-  "optTabEnglish": { "message": "English" },
-
-  "optHtmlNote": { "message": "Ordinary HTML keeps links and inline formatting. Complex structural changes require copying the result or explicitly replacing it as plain paragraphs. Quotes and signatures are never touched." },
-  "optSaved": { "message": "Saved ✓" },
-  "errMissingConfiguration": { "message": "The selected provider needs a model, key, or host permission. Open Settings → Connections." },
-  "errInterrupted": { "message": "The response was interrupted before it completed. Retry when the provider is available." },
-  "errTokenLimit": { "message": "The model exhausted its output budget without returning corrected text." },
-  "errReasoningOnly": { "message": "The model returned reasoning but no corrected text." },
-  "errOverload": { "message": "The provider is overloaded. Wait briefly and retry." },
-  "errFirstTokenTimeout": { "message": "The provider did not start responding in time." },
-  "errIdleTimeout": { "message": "The provider stopped responding before the stream completed." },
-  "retryAnnouncement": { "message": "No visible text was returned after reasoning or output-budget exhaustion. Automatic retry 1/1…" },
-  "warnComplexHtml": { "message": "Formatting cannot be preserved safely. Copy the corrected text, or explicitly replace the editable area as plain paragraphs." },
-  "recommendedNoRetention": { "message": "Recommended · no data retention" }
+  "extName": {
+    "message": "Viska Brev"
+  },
+  "extDesc": {
+    "message": "Proofread your email drafts with a local AI model (Ollama) or the cloud (OpenRouter). Part of the Viska family. Your quoted text and signature are never touched."
+  },
+  "composeActionTitle": {
+    "message": "Proofread (Viska Brev)"
+  },
+  "cmdOpenPanel": {
+    "message": "Open proofreading panel"
+  },
+  "cmdLevelSpelling": {
+    "message": "Proofread: spelling only"
+  },
+  "cmdLevelGrammar": {
+    "message": "Proofread: grammar and flow"
+  },
+  "cmdLevelExtend": {
+    "message": "Proofread: extend and polish"
+  },
+  "levelSpelling": {
+    "message": "Spelling"
+  },
+  "levelGrammar": {
+    "message": "Grammar"
+  },
+  "levelExtend": {
+    "message": "Extend"
+  },
+  "levelSpellingDesc": {
+    "message": "Fix typos and punctuation only"
+  },
+  "levelGrammarDesc": {
+    "message": "Fix spelling, grammar and rough sentence flow"
+  },
+  "levelExtendDesc": {
+    "message": "Rewrite: develop and polish your draft"
+  },
+  "menuRunSpelling": {
+    "message": "Proofread now: spelling only"
+  },
+  "menuRunGrammar": {
+    "message": "Proofread now: grammar and flow"
+  },
+  "menuRunExtend": {
+    "message": "Proofread now: extend and polish"
+  },
+  "menuOpenSettings": {
+    "message": "Settings…"
+  },
+  "backendLocal": {
+    "message": "Local"
+  },
+  "backendCloud": {
+    "message": "Cloud"
+  },
+  "backendLocalTip": {
+    "message": "Ollama on this machine — nothing leaves your computer"
+  },
+  "backendCloudTip": {
+    "message": "OpenRouter — requires an API key in settings"
+  },
+  "langAuto": {
+    "message": "Auto"
+  },
+  "langAutoDetected": {
+    "message": "Auto ($LANG$)",
+    "placeholders": {
+      "LANG": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnRun": {
+    "message": "Proofread"
+  },
+  "btnCancel": {
+    "message": "Cancel"
+  },
+  "btnApply": {
+    "message": "Replace"
+  },
+  "btnDiscard": {
+    "message": "Discard"
+  },
+  "btnRetry": {
+    "message": "Retry"
+  },
+  "btnApplyAnyway": {
+    "message": "Replace anyway"
+  },
+  "btnSettings": {
+    "message": "Settings"
+  },
+  "btnCopy": {
+    "message": "Copy"
+  },
+  "btnCopyCorrected": {
+    "message": "Copy corrected text"
+  },
+  "btnReplacePlain": {
+    "message": "Replace as plain paragraphs"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "statusConnecting": {
+    "message": "Contacting $PROVIDER$…",
+    "placeholders": {
+      "PROVIDER": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusStreaming": {
+    "message": "Proofreading with $MODEL$…",
+    "placeholders": {
+      "MODEL": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultReadyTitle": {
+    "message": "Result ready — click to review"
+  },
+  "reviewTitle": {
+    "message": "Review changes"
+  },
+  "reviewChanges": {
+    "message": "$COUNT$ changes",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "reviewOneChange": {
+    "message": "1 change"
+  },
+  "reviewNoChanges": {
+    "message": "No changes — your text looks good!"
+  },
+  "appliedOk": {
+    "message": "Replaced ✓ (Ctrl+Z in the editor undoes)"
+  },
+  "warnInlineReply": {
+    "message": "Text below the quote was detected (inline reply). Only the text above the quote is proofread."
+  },
+  "warnDraftChanged": {
+    "message": "The draft changed after proofreading"
+  },
+  "errNothingToProofread": {
+    "message": "Nothing to proofread — write some text above the quote first."
+  },
+  "errOllamaDown": {
+    "message": "Ollama is unreachable or is blocking Thunderbird."
+  },
+  "errOllamaDownHint": {
+    "message": "Start Ollama and allow Thunderbird with OLLAMA_ORIGINS=moz-extension://*, then restart Ollama and try again."
+  },
+  "errHostPermission": {
+    "message": "Thunderbird lacks permission to reach this Ollama server."
+  },
+  "errHostPermissionHint": {
+    "message": "Open Settings → Local — Ollama and click \"Test connection\" to grant access to the server address."
+  },
+  "errCors": {
+    "message": "Ollama is running but blocks requests from Thunderbird (CORS)."
+  },
+  "errCorsHint": {
+    "message": "Allow extension access by running the command below, then retry."
+  },
+  "errModelMissing": {
+    "message": "The model \"$MODEL$\" is not installed in Ollama.",
+    "placeholders": {
+      "MODEL": {
+        "content": "$1"
+      }
+    }
+  },
+  "errModelMissingHint": {
+    "message": "Install it with the command below, or pick another model in settings."
+  },
+  "errAuth": {
+    "message": "OpenRouter rejected the API key."
+  },
+  "errAuthHint": {
+    "message": "Check the API key in settings."
+  },
+  "errCredits": {
+    "message": "OpenRouter reports insufficient credits."
+  },
+  "errRateLimit": {
+    "message": "OpenRouter rate limit reached — wait a moment and retry."
+  },
+  "errTimeout": {
+    "message": "No response within 120 seconds. The model may still be loading — try again."
+  },
+  "errEmpty": {
+    "message": "The model returned an empty response. Try again or switch model."
+  },
+  "errProviderUnavailable": {
+    "message": "The selected provider is not available for this model."
+  },
+  "errProviderUnavailableHint": {
+    "message": "Pick a different provider in settings, or allow a fallback provider."
+  },
+  "errGeneric": {
+    "message": "Something went wrong: $MSG$",
+    "placeholders": {
+      "MSG": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTitle": {
+    "message": "Viska Brev — Settings"
+  },
+  "optSectionGeneral": {
+    "message": "General"
+  },
+  "optDefaultBackend": {
+    "message": "Default backend"
+  },
+  "optDefaultLevel": {
+    "message": "Default level"
+  },
+  "optLangPref": {
+    "message": "Language for proofreading"
+  },
+  "optLangAuto": {
+    "message": "Auto-detect (Swedish/English)"
+  },
+  "optLangSv": {
+    "message": "Always Swedish"
+  },
+  "optLangEn": {
+    "message": "Always English"
+  },
+  "optSectionOllama": {
+    "message": "Local — Ollama"
+  },
+  "optBaseUrl": {
+    "message": "Server URL"
+  },
+  "optModel": {
+    "message": "Model"
+  },
+  "optRefreshModels": {
+    "message": "Refresh list"
+  },
+  "optTestConnection": {
+    "message": "Test connection"
+  },
+  "optTesting": {
+    "message": "Testing…"
+  },
+  "optTestOk": {
+    "message": "Connected ✓ — $COUNT$ models installed",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "optOllamaPullHint": {
+    "message": "Install the recommended model in a terminal:"
+  },
+  "optRemoteHint": {
+    "message": "Ollama on another machine on your network? Enter its address (e.g. http://192.168.1.50:11434) and click Test connection to grant access. The server must be started with OLLAMA_HOST=0.0.0.0 and OLLAMA_ORIGINS=moz-extension://* — see docs/OLLAMA-SETUP.md."
+  },
+  "optSectionOpenrouter": {
+    "message": "Cloud — OpenRouter"
+  },
+  "optProvider": {
+    "message": "Data center / provider"
+  },
+  "optProviderAuto": {
+    "message": "Auto (OpenRouter decides)"
+  },
+  "optPrivacy": {
+    "message": "Block providers that store or train on my prompts"
+  },
+  "optPrivacyHint": {
+    "message": "Sends data_collection: \"deny\" — OpenRouter then routes only to providers with no data retention. Recommended for private email."
+  },
+  "optAllowFallbacks": {
+    "message": "Allow a fallback provider if the chosen one is unavailable"
+  },
+  "optApiKey": {
+    "message": "API key"
+  },
+  "optApiKeyCaveat": {
+    "message": "The key is stored unencrypted in Thunderbird's extension storage on this computer."
+  },
+  "optApiKeyLink": {
+    "message": "Create a key at openrouter.ai/keys"
+  },
+  "optModelFree": {
+    "message": "Model ID (e.g. google/gemma-3-12b-it)"
+  },
+  "optSectionPrompts": {
+    "message": "Proofreading levels (prompts)"
+  },
+  "optPromptsIntro": {
+    "message": "These instructions are sent to the model. Edit them freely — per language."
+  },
+  "optPromptReset": {
+    "message": "Reset to default"
+  },
+  "optTabSwedish": {
+    "message": "Swedish"
+  },
+  "optTabEnglish": {
+    "message": "English"
+  },
+  "optHtmlNote": {
+    "message": "Ordinary HTML keeps links and inline formatting. Complex structural changes require copying the result or explicitly replacing it as plain paragraphs. Quotes and signatures are never touched."
+  },
+  "optSaved": {
+    "message": "Saved ✓"
+  },
+  "errMissingConfiguration": {
+    "message": "The selected provider needs a model, key, or host permission. Open Settings → Connections."
+  },
+  "errInterrupted": {
+    "message": "The response was interrupted before it completed. Retry when the provider is available."
+  },
+  "errTokenLimit": {
+    "message": "The model exhausted its output budget without returning corrected text."
+  },
+  "errReasoningOnly": {
+    "message": "The model returned reasoning but no corrected text."
+  },
+  "errOverload": {
+    "message": "The provider is overloaded. Wait briefly and retry."
+  },
+  "errFirstTokenTimeout": {
+    "message": "The provider did not start responding in time."
+  },
+  "errIdleTimeout": {
+    "message": "The provider stopped responding before the stream completed."
+  },
+  "retryAnnouncement": {
+    "message": "No visible text was returned after reasoning or output-budget exhaustion. Automatic retry 1/1…"
+  },
+  "warnComplexHtml": {
+    "message": "Formatting cannot be preserved safely. Copy the corrected text, or explicitly replace the editable area as plain paragraphs."
+  },
+  "recommendedNoRetention": {
+    "message": "Recommended · no data retention per Ollama's terms"
+  },
+  "settingsUi0": {
+    "message": "Viska Brev settings"
+  },
+  "settingsUi1": {
+    "message": "Saved"
+  },
+  "settingsUi2": {
+    "message": "General"
+  },
+  "settingsUi3": {
+    "message": "Connections"
+  },
+  "settingsUi4": {
+    "message": "Advanced"
+  },
+  "settingsUi5": {
+    "message": "Prompts"
+  },
+  "settingsUi6": {
+    "message": "Active provider"
+  },
+  "settingsUi7": {
+    "message": "Proofreading level"
+  },
+  "settingsUi8": {
+    "message": "Language"
+  },
+  "settingsUi9": {
+    "message": "Ollama Server · local"
+  },
+  "settingsUi10": {
+    "message": "Ollama Cloud · cloud"
+  },
+  "settingsUi11": {
+    "message": "OpenRouter · cloud"
+  },
+  "settingsUi12": {
+    "message": "SGLang · local/custom"
+  },
+  "settingsUi13": {
+    "message": "Spelling"
+  },
+  "settingsUi14": {
+    "message": "Grammar"
+  },
+  "settingsUi15": {
+    "message": "Expanded"
+  },
+  "settingsUi16": {
+    "message": "Automatic"
+  },
+  "settingsUi17": {
+    "message": "Swedish"
+  },
+  "settingsUi18": {
+    "message": "English"
+  },
+  "settingsUi20": {
+    "message": "local"
+  },
+  "settingsUi21": {
+    "message": "cloud · ollama.com"
+  },
+  "settingsUi22": {
+    "message": "cloud"
+  },
+  "settingsUi23": {
+    "message": "local/custom"
+  },
+  "settingsUi24": {
+    "message": "Base URL"
+  },
+  "settingsUi25": {
+    "message": "Model"
+  },
+  "settingsUi26": {
+    "message": "API key"
+  },
+  "settingsUi27": {
+    "message": "Show"
+  },
+  "settingsUi28": {
+    "message": "Clear"
+  },
+  "settingsUi29": {
+    "message": "Test connection"
+  },
+  "settingsUi30": {
+    "message": "Refresh models"
+  },
+  "settingsUi31": {
+    "message": "Provider route"
+  },
+  "settingsUi32": {
+    "message": "Deny provider data collection"
+  },
+  "settingsUi33": {
+    "message": "Allow provider fallbacks"
+  },
+  "settingsUi34": {
+    "message": "API key (optional)"
+  },
+  "settingsUi35": {
+    "message": "Warning: this API key will be sent over unencrypted HTTP."
+  },
+  "settingsUi36": {
+    "message": "OpenRouter reasoning effort"
+  },
+  "settingsUi37": {
+    "message": "Automatic (lowest supported)"
+  },
+  "settingsUi38": {
+    "message": "Low"
+  },
+  "settingsUi39": {
+    "message": "Medium"
+  },
+  "settingsUi40": {
+    "message": "High"
+  },
+  "settingsUi41": {
+    "message": "Automatic retry occurs at most once, only after zero visible output and budget/reasoning exhaustion."
+  },
+  "settingsNavLabel": {
+    "message": "Settings sections"
+  },
+  "settingsPromptLanguage": {
+    "message": "Prompt language"
+  },
+  "settingsAutomatic": {
+    "message": "Automatic"
+  },
+  "settingsModelHint": {
+    "message": "Recommended model: deepseek-v4.1-flash:1017"
+  },
+  "settingsSaving": {
+    "message": "Saving…"
+  },
+  "settingsSaveFailed": {
+    "message": "Save failed"
+  },
+  "settingsCloudAuth": {
+    "message": "Ollama Cloud rejected the API key. Check it in settings."
+  },
+  "settingsAuth": {
+    "message": "Authentication failed — check the API key."
+  },
+  "settingsHostPermission": {
+    "message": "Thunderbird host permission is required."
+  },
+  "settingsModelMissing": {
+    "message": "The selected model is unavailable."
+  },
+  "settingsRateLimit": {
+    "message": "The provider rate limit was reached; try again shortly."
+  },
+  "settingsOllamaDown": {
+    "message": "Ollama is unreachable. Start it and allow moz-extension://* in OLLAMA_ORIGINS."
+  },
+  "settingsCloudUnavailable": {
+    "message": "Ollama Cloud is unavailable; try again shortly."
+  },
+  "settingsProviderUnavailable": {
+    "message": "The provider is unavailable; check the server and try again."
+  },
+  "settingsConnectionFailed": {
+    "message": "Connection failed: $DETAIL$",
+    "placeholders": {
+      "DETAIL": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsUnknownError": {
+    "message": "unknown error"
+  },
+  "settingsRefreshing": {
+    "message": "Refreshing models…"
+  },
+  "settingsTesting": {
+    "message": "Testing connection…"
+  },
+  "settingsModelsRefreshed": {
+    "message": "Models refreshed: $COUNT$ available.",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsConnected": {
+    "message": "$PROVIDER$ connected: $COUNT$ models available.",
+    "placeholders": {
+      "PROVIDER": {
+        "content": "$1"
+      },
+      "COUNT": {
+        "content": "$2"
+      }
+    }
+  },
+  "settingsReset": {
+    "message": "Reset"
+  },
+  "settingsPromptLabel": {
+    "message": "$LEVEL$ prompt ($LANG$)",
+    "placeholders": {
+      "LEVEL": {
+        "content": "$1"
+      },
+      "LANG": {
+        "content": "$2"
+      }
+    }
+  },
+  "settingsFailed": {
+    "message": "Settings failed: $DETAIL$",
+    "placeholders": {
+      "DETAIL": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsHide": {
+    "message": "Hide"
+  },
+  "errIncompleteResponse": {
+    "message": "The response was cut off before it finished. Try again."
+  },
+  "errDraftTooLong": {
+    "message": "This draft is too long to proofread in one go (over 60,000 characters). Select a shorter part or split the message."
+  },
+  "reviewTooLong": {
+    "message": "Too long to show changes."
+  },
+  "confirmReplaceOwn": {
+    "message": "This replaces your own text in the draft ($COUNT$ characters). Quotes and your signature are kept.",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnProofreadAgain": {
+    "message": "Proofread again"
+  },
+  "errCloudModelMissing": {
+    "message": "Ollama Cloud doesn't offer the model \"$MODEL$\". Check the model name in settings.",
+    "placeholders": {
+      "MODEL": {
+        "content": "$1"
+      }
+    }
+  },
+  "errCloudAuth": {
+    "message": "Ollama Cloud rejected the API key. Check it in settings."
+  },
+  "errCloudRateLimit": {
+    "message": "Ollama Cloud's rate limit was reached. Wait a moment and try again."
+  },
+  "panelProviderModel": {
+    "message": "Provider and model"
+  },
+  "panelDiagnostics": {
+    "message": "Sanitized diagnostics"
+  },
+  "panelCopyDiagnostics": {
+    "message": "Copy diagnostics"
+  },
+  "panelNoModel": {
+    "message": "no model"
+  },
+  "panelLocalCustom": {
+    "message": "local/custom"
+  },
+  "panelCloud": {
+    "message": "cloud"
+  },
+  "panelAttempt": {
+    "message": "attempt $COUNT$",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsPrivacyIntro": {
+    "message": "Draft text is sent only to the active provider. Keys are never included in diagnostics."
+  },
+  "settingsKeyPrivacy": {
+    "message": "API keys are stored in Thunderbird's local extension storage on this computer. They are not encrypted separately; anyone with access to your Thunderbird profile can read them."
+  }
 }

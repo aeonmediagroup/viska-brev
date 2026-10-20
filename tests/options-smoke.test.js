@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { readFile } from "node:fs/promises";
+const locales = { en: JSON.parse(await readFile("_locales/en/messages.json", "utf8")), sv: JSON.parse(await readFile("_locales/sv/messages.json", "utf8")) };
+const message = (key, subs = []) => (locales.en[key]?.message || "").replace(/\$([A-Z]+)\$/g, (_, name) => String(subs[Object.keys(locales.en[key]?.placeholders || {}).indexOf(name)] ?? ""));
 
 describe("options page startup", () => {
   beforeEach(() => {
     vi.resetModules();
     globalThis.browser = {
+      i18n: { getMessage: message },
       storage: {
         local: {
           get: vi.fn(async () => ({})),
@@ -25,6 +28,16 @@ describe("options page startup", () => {
     await vi.waitFor(() => expect(document.querySelector("#saved-indicator")?.textContent).toBe("Saved"));
     expect(document.querySelectorAll(".provider-card")).toHaveLength(4);
     expect(document.querySelector("#prompt-fields textarea")).not.toBeNull();
+  });
+
+  it("defines every options and popup localization key in both languages", async () => {
+    const sources = await Promise.all(["options/options.html", "options/options.js", "popup/panel.html", "popup/panel.js"].map((name) => readFile(name, "utf8")));
+    const names = new Set();
+    for (const source of sources) {
+      for (const [, key] of source.matchAll(/data-i18n(?:-title|-aria-label|-placeholder)?="([^"]+)"/g)) names.add(key);
+      for (const [, key] of source.matchAll(/\b(?:i18n|t)\("([a-zA-Z][a-zA-Z0-9]+)"/g)) names.add(key);
+    }
+    for (const key of names) for (const lang of ["en", "sv"]) expect(locales[lang], `${lang}: ${key}`).toHaveProperty(key);
   });
 
   it("switches prompt language with selected ARIA state and all prompt fields", async () => {
@@ -51,6 +64,6 @@ describe("options page startup", () => {
     expect(button.disabled).toBe(true);
     expect(card.querySelector(".connection-status").textContent).toBe("Testing connection…");
     await vi.waitFor(() => expect(button.disabled).toBe(false));
-    expect(card.querySelector(".connection-status").textContent).toContain("Ollama Cloud authentication failed");
+    expect(card.querySelector(".connection-status").textContent).toContain("Ollama Cloud rejected the API key");
   });
 });

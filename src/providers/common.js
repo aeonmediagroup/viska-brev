@@ -17,11 +17,14 @@ export const TIMEOUTS = {
 export function withTimeout(signal, ms = 45_000) {
   const controller = new AbortController();
   let timedOut = false;
+  if (signal?.aborted) controller.abort();
   const timer = setTimeout(() => { timedOut = true; controller.abort(); }, ms);
   const abort = () => controller.abort();
   signal?.addEventListener("abort", abort, { once: true });
   controller.signal.timeoutReason = () => timedOut;
   controller.signal.clearTimeout = () => clearTimeout(timer);
+  controller.signal.dispose = () => { clearTimeout(timer); signal?.removeEventListener("abort", abort); };
+  controller.signal.abortRequest = () => controller.abort();
   controller.signal.addEventListener("abort", () => {
     clearTimeout(timer);
     signal?.removeEventListener("abort", abort);
@@ -40,18 +43,18 @@ export async function* streamLines(body, { signal, firstTokenTimeoutMs = 45_000,
   const decoder = new TextDecoder();
   let buffer = "";
   let timer;
-  let idle = false;
   let rejectIdle;
   const idlePromise = new Promise((_, reject) => { rejectIdle = reject; });
   let rejectAbort;
   const abortPromise = new Promise((_, reject) => { rejectAbort = reject; });
   const onAbort = () => rejectAbort(new ProviderError("cancelled"));
   signal?.addEventListener("abort", onAbort, { once: true });
+  if (signal?.aborted) onAbort();
   let received = false;
   const reset = () => {
     clearTimeout(timer);
     const phase = received ? "idle" : "first-token";
-    timer = setTimeout(() => { idle = true; rejectIdle(new ProviderError(`${phase}-timeout`, { phase })); }, received ? idleTimeoutMs : firstTokenTimeoutMs);
+    timer = setTimeout(() => { rejectIdle(new ProviderError(`${phase}-timeout`, { phase })); }, received ? idleTimeoutMs : firstTokenTimeoutMs);
   };
   reset();
   try {
@@ -75,6 +78,8 @@ export async function* streamLines(body, { signal, firstTokenTimeoutMs = 45_000,
   } finally {
     clearTimeout(timer);
     signal?.removeEventListener("abort", onAbort);
+    if (signal?.aborted) signal.abortRequest?.();
+    try { await reader.cancel(); } catch { /* no-op */ }
     try { reader.releaseLock(); } catch { /* no-op */ }
   }
 }

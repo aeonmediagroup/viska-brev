@@ -5,6 +5,17 @@ const jobs = new Map(); // tabId → job
 
 const area = () => browser.storage.session ?? browser.storage.local;
 const storageKey = (tabId) => `job-${tabId}`;
+const MAX_AGE_MS = 24 * 60 * 60 * 1000;
+export async function purgeExpiredJobs() {
+  if (browser.storage.session) return;
+  const entries = await browser.storage.local.get(null);
+  for (const [key, value] of Object.entries(entries)) {
+    if (/^job-\d+$/.test(key) && (!value?.savedAt || Date.now() - value.savedAt > MAX_AGE_MS)) {
+      jobs.delete(Number(key.slice(4)));
+      await browser.storage.local.remove(key);
+    }
+  }
+}
 
 export function createJob(tabId, fields) {
   const job = {
@@ -45,16 +56,25 @@ export function jobSnapshot(job) {
 }
 
 export async function persistJob(job) {
+  if (!browser.storage.session) job.savedAt ??= Date.now();
   await area().set({ [storageKey(job.tabId)]: jobSnapshot(job) });
+  await purgeExpiredJobs();
 }
 
 // Hämta jobb även om event-sidan hunnit starta om (utan controller).
 export async function restoreJob(tabId) {
   const inMemory = jobs.get(tabId);
-  if (inMemory) return inMemory;
+  if (inMemory) {
+    if (browser.storage.session || (inMemory.savedAt && Date.now() - inMemory.savedAt <= MAX_AGE_MS)) return inMemory;
+    await clearJob(tabId);
+  }
   const stored = await area().get(storageKey(tabId));
   const snap = stored[storageKey(tabId)];
   if (!snap) return null;
+  if (!browser.storage.session && (!snap.savedAt || Date.now() - snap.savedAt > MAX_AGE_MS)) {
+    await area().remove(storageKey(tabId));
+    return null;
+  }
   // A persisted running snapshot cannot be resumed: the event-page restart
   // necessarily lost the live fetch and AbortController. Surface this as a
   // retryable interruption instead of leaving the panel stuck forever.
@@ -74,4 +94,5 @@ export async function restoreJob(tabId) {
 export async function clearJob(tabId) {
   jobs.delete(tabId);
   await area().remove(storageKey(tabId));
+  await purgeExpiredJobs();
 }

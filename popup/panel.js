@@ -1,6 +1,7 @@
 // Popup-panelen: vy över bakgrundsjobbet. Tillstånden idle → running →
 // review renderas här; själva jobbet kör i background.js och överlever
 // att panelen stängs.
+import { canShowDiff, streamPreview } from "../src/lib/limits.js";
 import { wordDiff, diffStats, renderDiff } from "../src/lib/diff.js";
 import {
   getSettings,
@@ -19,6 +20,7 @@ let port = null;
 let draft = null; // från inspectDraft: {ownText, detected, inlineReplyDetected}
 let currentJob = null;
 let pendingPlainReplace = false;
+let confirmedChars = null;
 const choice = { level: "grammar", provider: "ollama", language: "auto" };
 let settingsCache = null;
 
@@ -27,6 +29,9 @@ let settingsCache = null;
 function localize() {
   for (const el of document.querySelectorAll("[data-i18n]")) {
     el.textContent = t(el.dataset.i18n);
+  }
+  for (const el of document.querySelectorAll("[data-i18n-aria-label]")) {
+    el.setAttribute("aria-label", t(el.dataset.i18nAriaLabel));
   }
   for (const el of document.querySelectorAll("[data-i18n-title]")) {
     el.title = t(el.dataset.i18nTitle);
@@ -57,22 +62,29 @@ function renderJob(job) {
     return;
   }
   if (job.state === "running") {
-    $("running-status").textContent = `${job.provider} · ${job.model} · attempt ${job.attempt || 1} · ${job.status || "streaming"}`;
+    $("running-status").textContent = `${job.provider} · ${job.model} · ${t("panelAttempt", [String(job.attempt || 1)])} · ${job.status || "streaming"}`;
     $("retry-status").hidden = !job.retryAnnouncement;
     $("retry-status").textContent = job.retryAnnouncement || "";
-    $("stream-output").textContent = job.resultText || "";
+    $("stream-output").textContent = streamPreview(job.resultText || "");
     showView("running");
     return;
   }
   if (job.state === "review") {
-    const ops = wordDiff(job.ownSnapshot, job.resultText);
-    renderDiff($("diff-view"), ops);
-    const n = diffStats(ops);
-    $("diff-stats").textContent =
-      n === 0 ? t("reviewNoChanges") :
-      n === 1 ? t("reviewOneChange") : t("reviewChanges", [String(n)]);
+    if (canShowDiff(job.ownSnapshot, job.resultText)) {
+      const ops = wordDiff(job.ownSnapshot, job.resultText);
+      renderDiff($("diff-view"), ops);
+      const n = diffStats(ops);
+      $("diff-stats").textContent = n === 0 ? t("reviewNoChanges") :
+        n === 1 ? t("reviewOneChange") : t("reviewChanges", [String(n)]);
+    } else {
+      $("diff-view").textContent = streamPreview(job.resultText);
+      $("diff-stats").textContent = t("reviewTooLong");
+    }
     $("warn-draft-changed").hidden = true;
     $("btn-apply-anyway").hidden = true;
+    $("btn-proofread-again").hidden = true;
+    $("confirm-replace-own").hidden = true;
+    confirmedChars = null;
     $("btn-apply").hidden = false;
     setComplexFallback(!!job.requiresPlainFallback);
     showView("review");
@@ -108,12 +120,19 @@ function renderError(error) {
     "token-limit": ["errTokenLimit", null, null],
     "reasoning-only": ["errReasoningOnly", null, null],
     overload: ["errOverload", null, null],
-    empty: ["errEmpty", null, null]
+    empty: ["errEmpty", null, null],
+    incomplete_response: ["errIncompleteResponse", null, null],
+    "draft-too-long": ["errDraftTooLong", null, null]
   };
 
+  if (error?.data?.provider === "ollama-cloud") {
+    if (code === "model-missing") map[code] = ["errCloudModelMissing", null, null];
+    if (code === "auth") map[code] = ["errCloudAuth", null, null];
+    if (code === "rate-limit") map[code] = ["errCloudRateLimit", null, null];
+  }
   const [msgKey, hintKey, command] = map[code] || [null, null, null];
   $("error-message").textContent =
-    code === "model-missing" ? t("errModelMissing", [model]) :
+    code === "model-missing" ? t(msgKey, [model]) :
     msgKey ? t(msgKey) : t("errGeneric", [detail || code]);
   $("error-hint").textContent = hintKey ? t(hintKey) : "";
   $("error-hint").hidden = !hintKey;
@@ -124,21 +143,39 @@ function renderError(error) {
 
 // --------------------------------------------------------------- segmented
 
+function chooseSegment(id, key, btn, onChange) {
+  if (!btn || btn.dataset.value === choice[key]) return;
+  choice[key] = btn.dataset.value;
+  updateSegmented(id, key);
+  saveSessionChoices({ [key]: choice[key] });
+  onChange?.();
+}
+
 function bindSegmented(id, key, onChange) {
   const seg = $(id);
   seg.addEventListener("click", (ev) => {
-    const btn = ev.target.closest("button");
-    if (!btn) return;
-    choice[key] = btn.dataset.value;
-    updateSegmented(id, key);
-    saveSessionChoices({ [key]: choice[key] });
-    onChange?.();
+    const btn = ev.target.closest('button[role="radio"]');
+    if (btn && seg.contains(btn)) chooseSegment(id, key, btn, onChange);
+  });
+  seg.addEventListener("keydown", (ev) => {
+    if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp", "Home", "End"].includes(ev.key)) return;
+    ev.preventDefault();
+    const buttons = Array.from(seg.querySelectorAll('button[role="radio"]'));
+    const current = buttons.indexOf(document.activeElement);
+    const offset = ["ArrowRight", "ArrowDown"].includes(ev.key) ? 1 : -1;
+    const index = ev.key === "Home" ? 0 : ev.key === "End" ? buttons.length - 1 :
+      (current + offset + buttons.length) % buttons.length;
+    chooseSegment(id, key, buttons[index], onChange);
+    buttons[index].focus();
   });
 }
 
 function updateSegmented(id, key) {
-  for (const btn of $(id).querySelectorAll("button")) {
-    btn.classList.toggle("active", btn.dataset.value === choice[key]);
+  for (const btn of $(id).querySelectorAll('button[role="radio"]')) {
+    const active = btn.dataset.value === choice[key];
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-checked", String(active));
+    btn.tabIndex = active ? 0 : -1;
   }
 }
 
@@ -166,15 +203,20 @@ async function run() {
 
 async function apply(force, plain = false) {
   pendingPlainReplace = plain;
-  const res = await messenger.runtime.sendMessage({ type: "apply", tabId, force, plain });
+  const res = await messenger.runtime.sendMessage({ type: "apply", tabId, force, plain, confirmedChars });
   if (res?.ok) {
     pendingPlainReplace = false;
     showView("applied");
     setTimeout(() => window.close(), 1200);
   } else if (res?.reason === "draft-changed") {
     $("warn-draft-changed").hidden = false;
+    confirmedChars = res.ownChars;
+    $("confirm-replace-own").textContent = t("confirmReplaceOwn", [String(res.ownChars)]);
+    $("confirm-replace-own").hidden = false;
+    $("btn-proofread-again").hidden = false;
     $("btn-apply-anyway").hidden = false;
     $("btn-apply").hidden = true;
+    $("btn-proofread-again").focus();
   } else if (res?.reason === "complex-html") {
     setComplexFallback(true);
   } else {
@@ -196,7 +238,7 @@ async function init() {
   port = messenger.runtime.connect({ name: `panel-${tabId}` });
   port.onMessage.addListener((msg) => {
     if (msg.type === "chunk") {
-      $("stream-output").textContent = msg.text;
+      $("stream-output").textContent = streamPreview(msg.text);
       $("stream-output").scrollTop = $("stream-output").scrollHeight;
     } else if (msg.type === "state") {
       renderJob(msg.job);
@@ -222,7 +264,7 @@ async function init() {
   for (const id of Object.keys(providerLabels)) {
     const cfg = id === "ollama-cloud" ? settings.ollamaCloud : settings[id];
     const option = document.createElement("option"); option.value = id;
-    option.textContent = `${providerLabels[id]} · ${cfg.model || "no model"} · ${id === "ollama" || id === "sglang" ? "local/custom" : "cloud"}`;
+    option.textContent = `${providerLabels[id]} · ${cfg.model || t("panelNoModel")} · ${id === "ollama" || id === "sglang" ? t("panelLocalCustom") : t("panelCloud")}`;
     $("provider-select").append(option);
   }
   $("provider-select").value = choice.provider;
@@ -248,6 +290,7 @@ async function init() {
   });
   $("btn-apply").addEventListener("click", () => apply(false));
   $("btn-apply-anyway").addEventListener("click", () => apply(true, pendingPlainReplace));
+  $("btn-proofread-again").addEventListener("click", run);
   $("btn-replace-plain").addEventListener("click", () => apply(false, true));
   $("btn-copy-result").addEventListener("click", () => navigator.clipboard.writeText(currentJob?.resultText || ""));
   $("btn-discard").addEventListener("click", async () => {

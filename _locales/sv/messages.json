@@ -1,123 +1,647 @@
 {
-  "extName": { "message": "Viska Brev" },
-  "extDesc": { "message": "Korrekturläs dina e-postutkast med en lokal AI-modell (Ollama) eller molnet (OpenRouter). Del av Viska-familjen. Citerad text och signatur rörs aldrig." },
-  "composeActionTitle": { "message": "Korrekturläs (Viska Brev)" },
-
-  "cmdOpenPanel": { "message": "Öppna korrekturpanelen" },
-  "cmdLevelSpelling": { "message": "Korrekturläs: endast stavning" },
-  "cmdLevelGrammar": { "message": "Korrekturläs: grammatik och flyt" },
-  "cmdLevelExtend": { "message": "Korrekturläs: utöka och polera" },
-
-  "levelSpelling": { "message": "Stavning" },
-  "levelGrammar": { "message": "Grammatik" },
-  "levelExtend": { "message": "Utöka" },
-  "levelSpellingDesc": { "message": "Rätta endast stavfel och interpunktion" },
-  "levelGrammarDesc": { "message": "Rätta stavning, grammatik och hackigt flyt" },
-  "levelExtendDesc": { "message": "Omskrivning: utveckla och polera ditt utkast" },
-
-  "menuRunSpelling": { "message": "Korrekturläs nu: endast stavning" },
-  "menuRunGrammar": { "message": "Korrekturläs nu: grammatik och flyt" },
-  "menuRunExtend": { "message": "Korrekturläs nu: utöka och polera" },
-  "menuOpenSettings": { "message": "Inställningar…" },
-
-  "backendLocal": { "message": "Lokal" },
-  "backendCloud": { "message": "Moln" },
-  "backendLocalTip": { "message": "Ollama på den här datorn — inget lämnar din maskin" },
-  "backendCloudTip": { "message": "OpenRouter — kräver API-nyckel i inställningarna" },
-
-  "langAuto": { "message": "Auto" },
-  "langAutoDetected": { "message": "Auto ($LANG$)", "placeholders": { "LANG": { "content": "$1" } } },
-
-  "btnRun": { "message": "Korrekturläs" },
-  "btnCancel": { "message": "Avbryt" },
-  "btnApply": { "message": "Ersätt" },
-  "btnDiscard": { "message": "Förkasta" },
-  "btnRetry": { "message": "Försök igen" },
-  "btnApplyAnyway": { "message": "Ersätt ändå" },
-  "btnSettings": { "message": "Inställningar" },
-  "btnCopy": { "message": "Kopiera" },
-  "btnCopyCorrected": { "message": "Kopiera korrigerad text" },
-  "btnReplacePlain": { "message": "Ersätt som rena stycken" },
-  "copied": { "message": "Kopierat" },
-
-  "statusConnecting": { "message": "Kontaktar $PROVIDER$…", "placeholders": { "PROVIDER": { "content": "$1" } } },
-  "statusStreaming": { "message": "Korrekturläser med $MODEL$…", "placeholders": { "MODEL": { "content": "$1" } } },
-  "resultReadyTitle": { "message": "Resultat klart — klicka för att granska" },
-
-  "reviewTitle": { "message": "Granska ändringar" },
-  "reviewChanges": { "message": "$COUNT$ ändringar", "placeholders": { "COUNT": { "content": "$1" } } },
-  "reviewOneChange": { "message": "1 ändring" },
-  "reviewNoChanges": { "message": "Inga ändringar — din text ser bra ut!" },
-  "appliedOk": { "message": "Ersatt ✓ (Ctrl+Z i editorn ångrar)" },
-
-  "warnInlineReply": { "message": "Text under citatet upptäcktes (inline-svar). Endast texten ovanför citatet korrekturläses." },
-  "warnDraftChanged": { "message": "Utkastet ändrades under korrekturläsningen. Ersätt skriver över dina senare ändringar." },
-
-  "errNothingToProofread": { "message": "Inget att korrekturläsa — skriv lite text ovanför citatet först." },
-  "errOllamaDown": { "message": "Ollama kan inte nås eller blockerar Thunderbird." },
-  "errOllamaDownHint": { "message": "Starta Ollama och tillåt Thunderbird med OLLAMA_ORIGINS=moz-extension://*. Starta sedan om Ollama och försök igen." },
-  "errHostPermission": { "message": "Thunderbird saknar behörighet att nå den här Ollama-servern." },
-  "errHostPermissionHint": { "message": "Öppna Inställningar → Lokal — Ollama och klicka \"Testa anslutning\" för att bevilja åtkomst till serveradressen." },
-  "errCors": { "message": "Ollama kör men blockerar anrop från Thunderbird (CORS)." },
-  "errCorsHint": { "message": "Tillåt åtkomst genom att köra kommandot nedan, försök sedan igen." },
-  "errModelMissing": { "message": "Modellen \"$MODEL$\" är inte installerad i Ollama.", "placeholders": { "MODEL": { "content": "$1" } } },
-  "errModelMissingHint": { "message": "Installera den med kommandot nedan, eller välj en annan modell i inställningarna." },
-  "errAuth": { "message": "OpenRouter avvisade API-nyckeln." },
-  "errAuthHint": { "message": "Kontrollera API-nyckeln i inställningarna." },
-  "errCredits": { "message": "OpenRouter rapporterar otillräckliga krediter." },
-  "errRateLimit": { "message": "OpenRouters gräns nådd — vänta en stund och försök igen." },
-  "errTimeout": { "message": "Inget svar inom 120 sekunder. Modellen kan hålla på att laddas — försök igen." },
-  "errEmpty": { "message": "Modellen gav ett tomt svar. Försök igen eller byt modell." },
-  "errProviderUnavailable": { "message": "Den valda leverantören är inte tillgänglig för den här modellen." },
-  "errProviderUnavailableHint": { "message": "Välj en annan leverantör i inställningarna, eller tillåt reservleverantör." },
-  "errGeneric": { "message": "Något gick fel: $MSG$", "placeholders": { "MSG": { "content": "$1" } } },
-
-  "optTitle": { "message": "Viska Brev — Inställningar" },
-  "optSectionGeneral": { "message": "Allmänt" },
-  "optDefaultBackend": { "message": "Standardbackend" },
-  "optDefaultLevel": { "message": "Standardnivå" },
-  "optLangPref": { "message": "Språk för korrekturläsning" },
-  "optLangAuto": { "message": "Autodetektera (svenska/engelska)" },
-  "optLangSv": { "message": "Alltid svenska" },
-  "optLangEn": { "message": "Alltid engelska" },
-
-  "optSectionOllama": { "message": "Lokal — Ollama" },
-  "optBaseUrl": { "message": "Server-URL" },
-  "optModel": { "message": "Modell" },
-  "optRefreshModels": { "message": "Uppdatera lista" },
-  "optTestConnection": { "message": "Testa anslutning" },
-  "optTesting": { "message": "Testar…" },
-  "optTestOk": { "message": "Ansluten ✓ — $COUNT$ modeller installerade", "placeholders": { "COUNT": { "content": "$1" } } },
-  "optOllamaPullHint": { "message": "Installera den rekommenderade modellen i en terminal:" },
-  "optRemoteHint": { "message": "Ollama på en annan dator i nätverket? Ange dess adress (t.ex. http://192.168.1.50:11434) och klicka Testa anslutning för att bevilja åtkomst. Servern måste startas med OLLAMA_HOST=0.0.0.0 och OLLAMA_ORIGINS=moz-extension://* — se docs/OLLAMA-SETUP.md." },
-
-  "optSectionOpenrouter": { "message": "Moln — OpenRouter" },
-  "optProvider": { "message": "Datacenter / leverantör" },
-  "optProviderAuto": { "message": "Auto (OpenRouter väljer)" },
-  "optPrivacy": { "message": "Blockera leverantörer som lagrar eller tränar på mina prompts" },
-  "optPrivacyHint": { "message": "Skickar data_collection: \"deny\" — OpenRouter dirigerar då bara till leverantörer utan datalagring. Rekommenderas för privata mejl." },
-  "optAllowFallbacks": { "message": "Tillåt reservleverantör om den valda är otillgänglig" },
-  "optApiKey": { "message": "API-nyckel" },
-  "optApiKeyCaveat": { "message": "Nyckeln lagras okrypterad i Thunderbirds tilläggslagring på den här datorn." },
-  "optApiKeyLink": { "message": "Skapa en nyckel på openrouter.ai/keys" },
-  "optModelFree": { "message": "Modell-ID (t.ex. google/gemma-3-12b-it)" },
-
-  "optSectionPrompts": { "message": "Korrekturnivåer (promptar)" },
-  "optPromptsIntro": { "message": "Dessa instruktioner skickas till modellen. Redigera fritt — per språk." },
-  "optPromptReset": { "message": "Återställ till standard" },
-  "optTabSwedish": { "message": "Svenska" },
-  "optTabEnglish": { "message": "Engelska" },
-
-  "optHtmlNote": { "message": "Vanlig HTML behåller länkar och formatering. Komplexa strukturändringar kräver kopiering eller ett uttryckligt byte till rena stycken. Citat och signaturer rörs aldrig." },
-  "optSaved": { "message": "Sparat ✓" },
-  "errMissingConfiguration": { "message": "Den valda leverantören saknar modell, nyckel eller värdbehörighet. Öppna Inställningar → Anslutningar." },
-  "errInterrupted": { "message": "Svaret avbröts innan det blev klart. Försök igen när leverantören är tillgänglig." },
-  "errTokenLimit": { "message": "Modellen förbrukade sin svarsbudget utan att returnera korrigerad text." },
-  "errReasoningOnly": { "message": "Modellen returnerade resonemang men ingen korrigerad text." },
-  "errOverload": { "message": "Leverantören är överbelastad. Vänta en stund och försök igen." },
-  "errFirstTokenTimeout": { "message": "Leverantören började inte svara i tid." },
-  "errIdleTimeout": { "message": "Leverantören slutade svara innan strömmen blev klar." },
-  "retryAnnouncement": { "message": "Ingen synlig text returnerades efter resonemang eller uttömd svarsbudget. Automatiskt försök 1/1…" },
-  "warnComplexHtml": { "message": "Formateringen kan inte bevaras säkert. Kopiera den korrigerade texten eller ersätt uttryckligen den redigerbara delen med rena stycken." },
-  "recommendedNoRetention": { "message": "Rekommenderas · ingen datalagring" }
+  "extName": {
+    "message": "Viska Brev"
+  },
+  "extDesc": {
+    "message": "Korrekturläs dina e-postutkast med en lokal AI-modell (Ollama) eller molnet (OpenRouter). Del av Viska-familjen. Citerad text och signatur rörs aldrig."
+  },
+  "composeActionTitle": {
+    "message": "Korrekturläs (Viska Brev)"
+  },
+  "cmdOpenPanel": {
+    "message": "Öppna korrekturpanelen"
+  },
+  "cmdLevelSpelling": {
+    "message": "Korrekturläs: endast stavning"
+  },
+  "cmdLevelGrammar": {
+    "message": "Korrekturläs: grammatik och flyt"
+  },
+  "cmdLevelExtend": {
+    "message": "Korrekturläs: utöka och polera"
+  },
+  "levelSpelling": {
+    "message": "Stavning"
+  },
+  "levelGrammar": {
+    "message": "Grammatik"
+  },
+  "levelExtend": {
+    "message": "Utöka"
+  },
+  "levelSpellingDesc": {
+    "message": "Rätta endast stavfel och interpunktion"
+  },
+  "levelGrammarDesc": {
+    "message": "Rätta stavning, grammatik och hackigt flyt"
+  },
+  "levelExtendDesc": {
+    "message": "Omskrivning: utveckla och polera ditt utkast"
+  },
+  "menuRunSpelling": {
+    "message": "Korrekturläs nu: endast stavning"
+  },
+  "menuRunGrammar": {
+    "message": "Korrekturläs nu: grammatik och flyt"
+  },
+  "menuRunExtend": {
+    "message": "Korrekturläs nu: utöka och polera"
+  },
+  "menuOpenSettings": {
+    "message": "Inställningar…"
+  },
+  "backendLocal": {
+    "message": "Lokal"
+  },
+  "backendCloud": {
+    "message": "Moln"
+  },
+  "backendLocalTip": {
+    "message": "Ollama på den här datorn — inget lämnar din maskin"
+  },
+  "backendCloudTip": {
+    "message": "OpenRouter — kräver API-nyckel i inställningarna"
+  },
+  "langAuto": {
+    "message": "Auto"
+  },
+  "langAutoDetected": {
+    "message": "Auto ($LANG$)",
+    "placeholders": {
+      "LANG": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnRun": {
+    "message": "Korrekturläs"
+  },
+  "btnCancel": {
+    "message": "Avbryt"
+  },
+  "btnApply": {
+    "message": "Ersätt"
+  },
+  "btnDiscard": {
+    "message": "Förkasta"
+  },
+  "btnRetry": {
+    "message": "Försök igen"
+  },
+  "btnApplyAnyway": {
+    "message": "Ersätt ändå"
+  },
+  "btnSettings": {
+    "message": "Inställningar"
+  },
+  "btnCopy": {
+    "message": "Kopiera"
+  },
+  "btnCopyCorrected": {
+    "message": "Kopiera korrigerad text"
+  },
+  "btnReplacePlain": {
+    "message": "Ersätt som rena stycken"
+  },
+  "copied": {
+    "message": "Kopierat"
+  },
+  "statusConnecting": {
+    "message": "Kontaktar $PROVIDER$…",
+    "placeholders": {
+      "PROVIDER": {
+        "content": "$1"
+      }
+    }
+  },
+  "statusStreaming": {
+    "message": "Korrekturläser med $MODEL$…",
+    "placeholders": {
+      "MODEL": {
+        "content": "$1"
+      }
+    }
+  },
+  "resultReadyTitle": {
+    "message": "Resultat klart — klicka för att granska"
+  },
+  "reviewTitle": {
+    "message": "Granska ändringar"
+  },
+  "reviewChanges": {
+    "message": "$COUNT$ ändringar",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "reviewOneChange": {
+    "message": "1 ändring"
+  },
+  "reviewNoChanges": {
+    "message": "Inga ändringar — din text ser bra ut!"
+  },
+  "appliedOk": {
+    "message": "Ersatt ✓ (Ctrl+Z i editorn ångrar)"
+  },
+  "warnInlineReply": {
+    "message": "Text under citatet upptäcktes (inline-svar). Endast texten ovanför citatet korrekturläses."
+  },
+  "warnDraftChanged": {
+    "message": "Utkastet ändrades efter korrekturläsningen"
+  },
+  "errNothingToProofread": {
+    "message": "Inget att korrekturläsa — skriv lite text ovanför citatet först."
+  },
+  "errOllamaDown": {
+    "message": "Ollama kan inte nås eller blockerar Thunderbird."
+  },
+  "errOllamaDownHint": {
+    "message": "Starta Ollama och tillåt Thunderbird med OLLAMA_ORIGINS=moz-extension://*. Starta sedan om Ollama och försök igen."
+  },
+  "errHostPermission": {
+    "message": "Thunderbird saknar behörighet att nå den här Ollama-servern."
+  },
+  "errHostPermissionHint": {
+    "message": "Öppna Inställningar → Lokal — Ollama och klicka \"Testa anslutning\" för att bevilja åtkomst till serveradressen."
+  },
+  "errCors": {
+    "message": "Ollama kör men blockerar anrop från Thunderbird (CORS)."
+  },
+  "errCorsHint": {
+    "message": "Tillåt åtkomst genom att köra kommandot nedan, försök sedan igen."
+  },
+  "errModelMissing": {
+    "message": "Modellen \"$MODEL$\" är inte installerad i Ollama.",
+    "placeholders": {
+      "MODEL": {
+        "content": "$1"
+      }
+    }
+  },
+  "errModelMissingHint": {
+    "message": "Installera den med kommandot nedan, eller välj en annan modell i inställningarna."
+  },
+  "errAuth": {
+    "message": "OpenRouter avvisade API-nyckeln."
+  },
+  "errAuthHint": {
+    "message": "Kontrollera API-nyckeln i inställningarna."
+  },
+  "errCredits": {
+    "message": "OpenRouter rapporterar otillräckliga krediter."
+  },
+  "errRateLimit": {
+    "message": "OpenRouters gräns nådd — vänta en stund och försök igen."
+  },
+  "errTimeout": {
+    "message": "Inget svar inom 120 sekunder. Modellen kan hålla på att laddas — försök igen."
+  },
+  "errEmpty": {
+    "message": "Modellen gav ett tomt svar. Försök igen eller byt modell."
+  },
+  "errProviderUnavailable": {
+    "message": "Den valda leverantören är inte tillgänglig för den här modellen."
+  },
+  "errProviderUnavailableHint": {
+    "message": "Välj en annan leverantör i inställningarna, eller tillåt reservleverantör."
+  },
+  "errGeneric": {
+    "message": "Något gick fel: $MSG$",
+    "placeholders": {
+      "MSG": {
+        "content": "$1"
+      }
+    }
+  },
+  "optTitle": {
+    "message": "Inställningar för Viska Brev"
+  },
+  "optSectionGeneral": {
+    "message": "Allmänt"
+  },
+  "optDefaultBackend": {
+    "message": "Standardbackend"
+  },
+  "optDefaultLevel": {
+    "message": "Standardnivå"
+  },
+  "optLangPref": {
+    "message": "Språk för korrekturläsning"
+  },
+  "optLangAuto": {
+    "message": "Autodetektera (svenska/engelska)"
+  },
+  "optLangSv": {
+    "message": "Alltid svenska"
+  },
+  "optLangEn": {
+    "message": "Alltid engelska"
+  },
+  "optSectionOllama": {
+    "message": "Lokal — Ollama"
+  },
+  "optBaseUrl": {
+    "message": "Server-URL"
+  },
+  "optModel": {
+    "message": "Modell"
+  },
+  "optRefreshModels": {
+    "message": "Uppdatera lista"
+  },
+  "optTestConnection": {
+    "message": "Testa anslutning"
+  },
+  "optTesting": {
+    "message": "Testar…"
+  },
+  "optTestOk": {
+    "message": "Ansluten ✓ — $COUNT$ modeller installerade",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "optOllamaPullHint": {
+    "message": "Installera den rekommenderade modellen i en terminal:"
+  },
+  "optRemoteHint": {
+    "message": "Ollama på en annan dator i nätverket? Ange dess adress (t.ex. http://192.168.1.50:11434) och klicka Testa anslutning för att bevilja åtkomst. Servern måste startas med OLLAMA_HOST=0.0.0.0 och OLLAMA_ORIGINS=moz-extension://* — se docs/OLLAMA-SETUP.md."
+  },
+  "optSectionOpenrouter": {
+    "message": "Moln — OpenRouter"
+  },
+  "optProvider": {
+    "message": "Datacenter / leverantör"
+  },
+  "optProviderAuto": {
+    "message": "Auto (OpenRouter väljer)"
+  },
+  "optPrivacy": {
+    "message": "Blockera leverantörer som lagrar eller tränar på mina prompts"
+  },
+  "optPrivacyHint": {
+    "message": "Skickar data_collection: \"deny\" — OpenRouter dirigerar då bara till leverantörer utan datalagring. Rekommenderas för privata mejl."
+  },
+  "optAllowFallbacks": {
+    "message": "Tillåt reservleverantör om den valda är otillgänglig"
+  },
+  "optApiKey": {
+    "message": "API-nyckel"
+  },
+  "optApiKeyCaveat": {
+    "message": "Nyckeln lagras okrypterad i Thunderbirds tilläggslagring på den här datorn."
+  },
+  "optApiKeyLink": {
+    "message": "Skapa en nyckel på openrouter.ai/keys"
+  },
+  "optModelFree": {
+    "message": "Modell-ID (t.ex. google/gemma-3-12b-it)"
+  },
+  "optSectionPrompts": {
+    "message": "Korrekturnivåer (promptar)"
+  },
+  "optPromptsIntro": {
+    "message": "Dessa instruktioner skickas till modellen. Redigera fritt — per språk."
+  },
+  "optPromptReset": {
+    "message": "Återställ till standard"
+  },
+  "optTabSwedish": {
+    "message": "Svenska"
+  },
+  "optTabEnglish": {
+    "message": "Engelska"
+  },
+  "optHtmlNote": {
+    "message": "Vanlig HTML behåller länkar och formatering. Komplexa strukturändringar kräver kopiering eller ett uttryckligt byte till rena stycken. Citat och signaturer rörs aldrig."
+  },
+  "optSaved": {
+    "message": "Sparat ✓"
+  },
+  "errMissingConfiguration": {
+    "message": "Den valda leverantören saknar modell, nyckel eller värdbehörighet. Öppna Inställningar → Anslutningar."
+  },
+  "errInterrupted": {
+    "message": "Svaret avbröts innan det blev klart. Försök igen när leverantören är tillgänglig."
+  },
+  "errTokenLimit": {
+    "message": "Modellen förbrukade sin svarsbudget utan att returnera korrigerad text."
+  },
+  "errReasoningOnly": {
+    "message": "Modellen returnerade resonemang men ingen korrigerad text."
+  },
+  "errOverload": {
+    "message": "Leverantören är överbelastad. Vänta en stund och försök igen."
+  },
+  "errFirstTokenTimeout": {
+    "message": "Leverantören började inte svara i tid."
+  },
+  "errIdleTimeout": {
+    "message": "Leverantören slutade svara innan strömmen blev klar."
+  },
+  "retryAnnouncement": {
+    "message": "Ingen synlig text returnerades efter resonemang eller uttömd svarsbudget. Automatiskt försök 1/1…"
+  },
+  "warnComplexHtml": {
+    "message": "Formateringen kan inte bevaras säkert. Kopiera den korrigerade texten eller ersätt uttryckligen den redigerbara delen med rena stycken."
+  },
+  "recommendedNoRetention": {
+    "message": "Rekommenderas · ingen datalagring enligt Ollamas villkor"
+  },
+  "settingsUi0": {
+    "message": "Inställningar för Viska Brev"
+  },
+  "settingsUi1": {
+    "message": "Sparat"
+  },
+  "settingsUi2": {
+    "message": "Allmänt"
+  },
+  "settingsUi3": {
+    "message": "Anslutningar"
+  },
+  "settingsUi4": {
+    "message": "Avancerat"
+  },
+  "settingsUi5": {
+    "message": "Instruktioner"
+  },
+  "settingsUi6": {
+    "message": "Aktiv leverantör"
+  },
+  "settingsUi7": {
+    "message": "Korrekturnivå"
+  },
+  "settingsUi8": {
+    "message": "Språk"
+  },
+  "settingsUi9": {
+    "message": "Ollama Server · lokalt"
+  },
+  "settingsUi10": {
+    "message": "Ollama Cloud · molnet"
+  },
+  "settingsUi11": {
+    "message": "OpenRouter · molnet"
+  },
+  "settingsUi12": {
+    "message": "SGLang · lokalt/eget"
+  },
+  "settingsUi13": {
+    "message": "Stavning"
+  },
+  "settingsUi14": {
+    "message": "Grammatik"
+  },
+  "settingsUi15": {
+    "message": "Utökad"
+  },
+  "settingsUi16": {
+    "message": "Automatiskt"
+  },
+  "settingsUi17": {
+    "message": "Svenska"
+  },
+  "settingsUi18": {
+    "message": "Engelska"
+  },
+  "settingsUi20": {
+    "message": "lokalt"
+  },
+  "settingsUi21": {
+    "message": "molnet · ollama.com"
+  },
+  "settingsUi22": {
+    "message": "molnet"
+  },
+  "settingsUi23": {
+    "message": "lokalt/eget"
+  },
+  "settingsUi24": {
+    "message": "Serveradress"
+  },
+  "settingsUi25": {
+    "message": "Modell"
+  },
+  "settingsUi26": {
+    "message": "API-nyckel"
+  },
+  "settingsUi27": {
+    "message": "Visa"
+  },
+  "settingsUi28": {
+    "message": "Rensa"
+  },
+  "settingsUi29": {
+    "message": "Testa anslutning"
+  },
+  "settingsUi30": {
+    "message": "Uppdatera modeller"
+  },
+  "settingsUi31": {
+    "message": "Leverantörsval"
+  },
+  "settingsUi32": {
+    "message": "Tillåt inte att leverantören sparar data"
+  },
+  "settingsUi33": {
+    "message": "Tillåt reservleverantörer"
+  },
+  "settingsUi34": {
+    "message": "API-nyckel (valfri)"
+  },
+  "settingsUi35": {
+    "message": "Varning: API-nyckeln skickas via okrypterad HTTP."
+  },
+  "settingsUi36": {
+    "message": "OpenRouters resonemangsnivå"
+  },
+  "settingsUi37": {
+    "message": "Automatiskt (lägsta tillgängliga)"
+  },
+  "settingsUi38": {
+    "message": "Låg"
+  },
+  "settingsUi39": {
+    "message": "Medel"
+  },
+  "settingsUi40": {
+    "message": "Hög"
+  },
+  "settingsUi41": {
+    "message": "Ett automatiskt omförsök görs högst en gång, bara när inget svar visas och svarsutrymmet eller resonemanget har uttömts."
+  },
+  "settingsNavLabel": {
+    "message": "Inställningsavsnitt"
+  },
+  "settingsPromptLanguage": {
+    "message": "Språk för instruktioner"
+  },
+  "settingsAutomatic": {
+    "message": "Automatiskt"
+  },
+  "settingsModelHint": {
+    "message": "Rekommenderad modell: deepseek-v4.1-flash:1017"
+  },
+  "settingsSaving": {
+    "message": "Sparar…"
+  },
+  "settingsSaveFailed": {
+    "message": "Kunde inte spara"
+  },
+  "settingsCloudAuth": {
+    "message": "Ollama Cloud avvisade API-nyckeln. Kontrollera den i inställningarna."
+  },
+  "settingsAuth": {
+    "message": "Autentiseringen misslyckades — kontrollera API-nyckeln."
+  },
+  "settingsHostPermission": {
+    "message": "Thunderbird behöver behörighet för serveradressen."
+  },
+  "settingsModelMissing": {
+    "message": "Den valda modellen är inte tillgänglig."
+  },
+  "settingsRateLimit": {
+    "message": "Leverantörens anropsgräns har nåtts. Försök igen om en stund."
+  },
+  "settingsOllamaDown": {
+    "message": "Ollama kan inte nås. Starta Ollama och tillåt moz-extension://* i OLLAMA_ORIGINS."
+  },
+  "settingsCloudUnavailable": {
+    "message": "Ollama Cloud är inte tillgängligt. Försök igen om en stund."
+  },
+  "settingsProviderUnavailable": {
+    "message": "Leverantören kan inte nås. Kontrollera servern och försök igen."
+  },
+  "settingsConnectionFailed": {
+    "message": "Anslutningen misslyckades: $DETAIL$",
+    "placeholders": {
+      "DETAIL": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsUnknownError": {
+    "message": "okänt fel"
+  },
+  "settingsRefreshing": {
+    "message": "Uppdaterar modeller…"
+  },
+  "settingsTesting": {
+    "message": "Testar anslutningen…"
+  },
+  "settingsModelsRefreshed": {
+    "message": "Modeller uppdaterade: $COUNT$ tillgängliga.",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsConnected": {
+    "message": "$PROVIDER$ ansluten: $COUNT$ modeller tillgängliga.",
+    "placeholders": {
+      "PROVIDER": {
+        "content": "$1"
+      },
+      "COUNT": {
+        "content": "$2"
+      }
+    }
+  },
+  "settingsReset": {
+    "message": "Återställ"
+  },
+  "settingsPromptLabel": {
+    "message": "$LEVEL$: instruktion ($LANG$)",
+    "placeholders": {
+      "LEVEL": {
+        "content": "$1"
+      },
+      "LANG": {
+        "content": "$2"
+      }
+    }
+  },
+  "settingsFailed": {
+    "message": "Kunde inte läsa inställningarna: $DETAIL$",
+    "placeholders": {
+      "DETAIL": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsHide": {
+    "message": "Dölj"
+  },
+  "errIncompleteResponse": {
+    "message": "Svaret avbröts innan det var klart. Försök igen."
+  },
+  "errDraftTooLong": {
+    "message": "Det här utkastet är för långt för att korrekturläsa på en gång (över 60 000 tecken). Välj en kortare del eller dela upp meddelandet."
+  },
+  "reviewTooLong": {
+    "message": "För långt för att visa ändringar."
+  },
+  "confirmReplaceOwn": {
+    "message": "Det här ersätter din egen text i utkastet ($COUNT$ tecken). Citat och signatur behålls.",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnProofreadAgain": {
+    "message": "Korrekturläs igen"
+  },
+  "errCloudModelMissing": {
+    "message": "Ollama Cloud erbjuder inte modellen \"$MODEL$\". Kontrollera modellnamnet i inställningarna.",
+    "placeholders": {
+      "MODEL": {
+        "content": "$1"
+      }
+    }
+  },
+  "errCloudAuth": {
+    "message": "Ollama Cloud avvisade API-nyckeln. Kontrollera den i inställningarna."
+  },
+  "errCloudRateLimit": {
+    "message": "Ollama Clouds anropsgräns har nåtts. Vänta en stund och försök igen."
+  },
+  "panelProviderModel": {
+    "message": "Leverantör och modell"
+  },
+  "panelDiagnostics": {
+    "message": "Rensade felsökningsuppgifter"
+  },
+  "panelCopyDiagnostics": {
+    "message": "Kopiera felsökningsuppgifter"
+  },
+  "panelNoModel": {
+    "message": "ingen modell"
+  },
+  "panelLocalCustom": {
+    "message": "lokalt/eget"
+  },
+  "panelCloud": {
+    "message": "molnet"
+  },
+  "panelAttempt": {
+    "message": "försök $COUNT$",
+    "placeholders": {
+      "COUNT": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsPrivacyIntro": {
+    "message": "Utkastets text skickas bara till den aktiva leverantören. Nycklar tas aldrig med i felsökningsuppgifter."
+  },
+  "settingsKeyPrivacy": {
+    "message": "API-nycklar sparas i Thunderbirds lokala tilläggslagring på den här datorn. De krypteras inte separat; den som kommer åt din Thunderbird-profil kan läsa dem."
+  }
 }

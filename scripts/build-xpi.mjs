@@ -72,8 +72,8 @@ async function zip(entries) {
 }
 
 const manifest = JSON.parse(await readFile("manifest.json", "utf8"));
-if (!/^0\.4\.\d+$/.test(manifest.version) || manifest.browser_specific_settings?.gecko?.strict_min_version !== "128.0") {
-  throw new Error("Viska Brev manifest must be a 0.4.x release and require Thunderbird 128.0");
+if (!/^0\.[45]\.\d+$/.test(manifest.version) || manifest.browser_specific_settings?.gecko?.strict_min_version !== "128.0") {
+  throw new Error("Viska Brev manifest must be a 0.4.x or 0.5.x release and require Thunderbird 128.0");
 }
 const entries = [];
 for (const name of INCLUDE) {

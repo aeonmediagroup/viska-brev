@@ -8,10 +8,12 @@ export async function fetchJson(url, { apiKey, headers, signal, provider, model 
   let response;
   const first = withTimeout(signal, TIMEOUTS.remote.firstTokenMs);
   try { response = await fetch(url, { headers: authHeaders(apiKey, headers), signal: first }); }
-  catch (error) { throw isAbortError(error) ? new ProviderError(signal?.aborted ? "cancelled" : "first-token-timeout", { provider, model }) : new ProviderError("provider-unavailable", { provider, model }); }
-  first.clearTimeout();
-  if (!response.ok) throw classifyHttpStatus(response.status, { provider, model, detail: await response.text().catch(() => "") });
-  return response.json();
+  catch (error) { first.dispose(); throw isAbortError(error) || first.aborted ? new ProviderError(signal?.aborted ? "cancelled" : "first-token-timeout", { provider, model }) : new ProviderError("provider-unavailable", { provider, model }); }
+  finally { first.clearTimeout(); }
+  try {
+    if (!response.ok) throw classifyHttpStatus(response.status, { provider, model, detail: await response.text().catch(() => "") });
+    return await response.json();
+  } finally { first.dispose(); }
 }
 
 /** Shared stream for OpenAI-compatible endpoints (OpenRouter and SGLang). */
@@ -34,13 +36,13 @@ export async function* streamOpenAi({ baseUrl, apiKey, model, system, text, sign
   try {
     response = await fetch(`${root}/chat/completions`, { method: "POST", headers: authHeaders(apiKey, headers), body: JSON.stringify(body), signal: first });
   } catch (error) {
-    throw isAbortError(error) ? new ProviderError(signal?.aborted ? "cancelled" : "first-token-timeout", { provider, model }) : new ProviderError("provider-unavailable", { provider, model });
-  }
-  first.clearTimeout();
-  if (!response.ok) throw classifyHttpStatus(response.status, { provider, model, detail: await response.text().catch(() => "") });
+    first.dispose();
+    throw isAbortError(error) || first.aborted ? new ProviderError(signal?.aborted ? "cancelled" : "first-token-timeout", { provider, model }) : new ProviderError("provider-unavailable", { provider, model });
+  } finally { first.clearTimeout(); }
+  if (!response.ok) { try { throw classifyHttpStatus(response.status, { provider, model, detail: await response.text().catch(() => "") }); } finally { first.dispose(); } }
   let visible = ""; let thoughts = ""; let finishReason; let nativeFinishReason; let usage; let done = false;
   try {
-    for await (const payload of sseEvents(response.body, { signal, idleTimeoutMs: TIMEOUTS.remote.idleMs })) {
+    for await (const payload of sseEvents(response.body, { signal: first, idleTimeoutMs: TIMEOUTS.remote.idleMs })) {
       if (payload === "[DONE]") { done = true; break; }
       let event;
       try { event = JSON.parse(payload); } catch { continue; }
@@ -64,7 +66,7 @@ export async function* streamOpenAi({ baseUrl, apiKey, model, system, text, sign
     if (error instanceof ProviderError) throw error;
     if (signal?.aborted) throw new ProviderError("cancelled", { provider, model });
     throw error;
-  }
+  } finally { first.dispose(); }
   if (!done && !finishReason) throw new ProviderError("interrupted", { provider, model, attempt, visible: Boolean(visible) });
   const classification = classifyCompletion({ visibleContent: visible, reasoningContent: thoughts, finishReason, nativeFinishReason });
   if (classification !== "partial") throw new ProviderError(classification === "budget-exhausted" ? "token-limit" : classification, { provider, model, attempt, finishReason, nativeFinishReason, usage });

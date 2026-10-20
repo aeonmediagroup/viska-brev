@@ -7,7 +7,7 @@
 let modsPromise = null;
 function mods() {
   modsPromise ??= (async () => {
-    const [settings, session, splitter, detect, providers, common, hostPerm, diagnostics] =
+    const [settings, session, splitter, detect, providers, common, hostPerm, diagnostics, limits, replacement] =
       await Promise.all([
         import("/src/lib/settings.js"),
         import("/src/lib/session.js"),
@@ -16,14 +16,19 @@ function mods() {
         import("/src/providers/index.js"),
         import("/src/providers/common.js"),
         import("/src/lib/host-permission.js"),
-        import("/src/lib/diagnostics.js")
+        import("/src/lib/diagnostics.js"),
+        import("/src/lib/limits.js"),
+        import("/src/lib/replacement.js")
       ]);
-    return { settings, session, splitter, detect, providers, common, hostPerm, diagnostics };
+    return { settings, session, splitter, detect, providers, common, hostPerm, diagnostics, limits, replacement };
   })();
   return modsPromise;
 }
 
+const confirmedDrafts = new Map(); // tabId → user text shown in the confirmation
 const ports = new Map(); // tabId → Port (öppen popup-panel)
+
+void mods().then(({ session }) => session.purgeExpiredJobs());
 
 // ---------------------------------------------------------------- menyer
 
@@ -111,6 +116,9 @@ function postToPanel(tabId, message) {
   }
 }
 
+// När compose-fliken stängs ska inget utkast finnas kvar i tilläggslagringen.
+messenger.tabs.onRemoved.addListener((tabId) => { void discardJob(tabId); });
+
 // ------------------------------------------------------ meddelandeprotokoll
 
 messenger.runtime.onMessage.addListener((msg) => {
@@ -120,7 +128,7 @@ messenger.runtime.onMessage.addListener((msg) => {
     case "cancel":
       return cancelJob(msg.tabId);
     case "apply":
-      return applyJob(msg.tabId, msg.force === true, msg.plain === true);
+      return applyJob(msg.tabId, msg.force === true, msg.plain === true, msg.confirmedChars);
     case "discard":
       return discardJob(msg.tabId);
     case "getState":
@@ -165,6 +173,8 @@ async function runJob(tabId, { level, provider: providerId, backend, language })
   const existing = session.getJob(tabId);
   existing?.controller?.abort();
 
+  confirmedDrafts.delete(tabId);
+  await session.clearJob(tabId);
   const prefs = await settingsMod.getSettings();
   providerId ||= backend || prefs.activeProvider;
   const details = await messenger.compose.getComposeDetails(tabId);
@@ -176,6 +186,12 @@ async function runJob(tabId, { level, provider: providerId, backend, language })
 
   if (!split.ownText) {
     const snapshot = errorSnapshot(tabId, "nothing-to-proofread");
+    postToPanel(tabId, { type: "state", job: snapshot });
+    return snapshot;
+  }
+
+  if (m.limits.isDraftTooLong(split.ownText)) {
+    const snapshot = errorSnapshot(tabId, "draft-too-long");
     postToPanel(tabId, { type: "state", job: snapshot });
     return snapshot;
   }
@@ -310,6 +326,7 @@ async function cancelJob(tabId) {
   const { session } = await mods();
   const job = session.getJob(tabId);
   job?.controller?.abort();
+  confirmedDrafts.delete(tabId);
   await session.clearJob(tabId);
   setBadge(tabId, "");
   postToPanel(tabId, { type: "state", job: null });
@@ -318,6 +335,8 @@ async function cancelJob(tabId) {
 
 async function discardJob(tabId) {
   const { session } = await mods();
+  session.getJob(tabId)?.controller?.abort();
+  confirmedDrafts.delete(tabId);
   await session.clearJob(tabId);
   setBadge(tabId, "");
   return null;
@@ -325,8 +344,8 @@ async function discardJob(tabId) {
 
 // --------------------------------------------------------------- Ersätt
 
-async function applyJob(tabId, force, plain) {
-  const { session, splitter } = await mods();
+async function applyJob(tabId, force, plain, confirmedChars) {
+  const { session, splitter, replacement } = await mods();
   const job = await session.restoreJob(tabId);
   if (!job || job.state !== "review") {
     return { ok: false, reason: "no-job" };
@@ -340,8 +359,13 @@ async function applyJob(tabId, force, plain) {
     ? splitter.splitPlain(raw)
     : splitter.splitHtml(raw);
 
-  if (!force && freshSplit.ownText !== job.ownSnapshot) {
-    return { ok: false, reason: "draft-changed" };
+  const decision = replacement.replacementDecision(
+    freshSplit.ownText, job.ownSnapshot, force,
+    confirmedChars === freshSplit.ownText.length ? confirmedDrafts.get(tabId) : null
+  );
+  if (!decision.ok) {
+    confirmedDrafts.set(tabId, freshSplit.ownText);
+    return decision;
   }
 
   if (isPlainText) {
@@ -356,6 +380,7 @@ async function applyJob(tabId, force, plain) {
     });
   }
 
+  confirmedDrafts.delete(tabId);
   await session.clearJob(tabId);
   setBadge(tabId, "");
   messenger.composeAction.setTitle({ tabId, title: null });

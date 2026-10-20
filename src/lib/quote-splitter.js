@@ -1,11 +1,24 @@
 import * as DiffModule from "../../vendor/diff.min.js";
+import { canShowDiff } from "./limits.js";
 
 // Separerar användarens egen text från citat och signatur, i både
 // ren text och HTML. Citat/signatur returneras orörda och återmonteras
 // exakt vid Ersätt — de får aldrig skickas till modellen eller skadas.
 
 // Svarshuvud: "Den 2 juli 2026 skrev Anna:" / "On July 2, 2026 ... wrote:"
-const CITE_HEADER_RE = /^(Den .{3,120} skrev[^:]*:|On .{3,120} wrote:)\s*$/;
+const CITE_HEADER_RE = /^(?:Den .{3,120} skrev[^:]*:|On .{3,120} wrote:|Am .{3,120} schrieb[^:]*:|Le .{3,120} a écrit\s*:)\s*$/i;
+const FORWARDED_RE = /^-{5,}\s*(?:Forwarded message|Vidarebefordrat meddelande)\s*-{5,}\s*$/i;
+const ORIGINAL_RE = /^-{5,}\s*(?:Original Message|Ursprungligt meddelande)\s*-{5,}\s*$/i;
+const OUTLOOK_FROM_RE = /^(?:Från|From):\s*\S/i;
+const OUTLOOK_SENT_RE = /^(?:Skickat|Sent):\s*\S/i;
+const MOBILE_SIG_RE = /^(?:Skickat från min iPhone|Sent from my iPhone|Skickat från Outlook för Android|Get Outlook for Android)$/i;
+function quoteBoundary(lines, i) {
+  if (CITE_HEADER_RE.test(lines[i]) || FORWARDED_RE.test(lines[i]) || ORIGINAL_RE.test(lines[i]) || lines[i].startsWith(">")) return true;
+  return OUTLOOK_FROM_RE.test(lines[i]) && lines.slice(i + 1, i + 6).some((line) => OUTLOOK_SENT_RE.test(line));
+}
+function mobileSignature(lines, i) {
+  return MOBILE_SIG_RE.test(lines[i].trim()) && lines.slice(i + 1).every((line) => !line.trim());
+}
 const SIG_RE = /^-- ?$/; // RFC 3676: "-- " (Thunderbird), tillåt även "--"
 
 // ---------------------------------------------------------------- ren text
@@ -17,7 +30,7 @@ export function splitPlain(text) {
   let boundary = lines.length;
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
-    if (SIG_RE.test(line) || CITE_HEADER_RE.test(line) || line.startsWith(">")) {
+    if (SIG_RE.test(line) || quoteBoundary(lines, i) || mobileSignature(lines, i)) {
       boundary = i;
       break;
     }
@@ -45,12 +58,17 @@ export function joinPlain(split, newText) {
 
 function detectInlinePlain(tailLines) {
   let inSignature = false;
-  for (const line of tailLines) {
+  for (let i = 0; i < tailLines.length; i++) {
+    const line = tailLines[i];
     if (SIG_RE.test(line)) inSignature = true;
     if (inSignature) continue;
     if (!line.trim()) continue;
     if (line.startsWith(">")) continue;
-    if (CITE_HEADER_RE.test(line)) continue;
+    if (quoteBoundary(tailLines, i)) {
+      if (ORIGINAL_RE.test(line) || FORWARDED_RE.test(line) || OUTLOOK_FROM_RE.test(line)) return false;
+      continue;
+    }
+    if (mobileSignature(tailLines, i)) continue;
     return true; // egen text nere bland citatet → inline-svar
   }
   return false;
@@ -65,7 +83,7 @@ const BOUNDARY_SELECTOR =
 // → { ownText, inlineReplyDetected }
 export function splitHtml(html) {
   const doc = new DOMParser().parseFromString(html || "", "text/html");
-  const boundary = findBoundary(doc);
+  const boundary = firstBoundary(doc);
   const ownNodes = nodesBefore(doc.body, boundary);
   return {
     ownText: htmlNodesToText(ownNodes),
@@ -78,7 +96,7 @@ export function splitHtml(html) {
 // citat-/signaturgränsen och nedåt lämnas orört.
 export function joinHtml(html, newText) {
   const doc = new DOMParser().parseFromString(html || "", "text/html");
-  const boundary = findBoundary(doc);
+  const boundary = firstBoundary(doc);
   replaceOwnHtmlRegion(doc, nodesBefore(doc.body, boundary), boundary, newText);
   return doc.body.innerHTML;
 }
@@ -90,8 +108,9 @@ export function joinHtml(html, newText) {
 // the user through the explicit plain-paragraph replacement path above.
 export function patchHtmlText(html, oldText, newText) {
   const doc = new DOMParser().parseFromString(html || "", "text/html");
-  const boundary = findBoundary(doc);
+  const boundary = firstBoundary(doc);
   const region = nodesBefore(doc.body, boundary);
+  if (!canShowDiff(oldText, newText)) return { ok: false, reason: "complex-html" };
   if (htmlNodesToText(region) !== oldText) {
     return { ok: false, reason: "source-mismatch" };
   }
@@ -267,6 +286,29 @@ function findBoundary(doc) {
     node = node.parentNode;
   }
   return node;
+}
+
+function firstBoundary(doc) {
+  const structural = findBoundary(doc);
+  const textual = findTextBoundary(doc);
+  if (!structural || !textual) return structural || textual;
+  return structural.compareDocumentPosition(textual) & Node.DOCUMENT_POSITION_PRECEDING
+    ? textual : structural;
+}
+
+function findTextBoundary(doc) {
+  const nodes = Array.from(doc.body.childNodes);
+  const texts = nodes.map((node) => node.textContent?.trim() || "");
+  for (let i = 0; i < nodes.length; i++) {
+    if (nodes[i].nodeType !== Node.ELEMENT_NODE) continue;
+    // Only entire top-level paragraphs may be a marker; never search within
+    // rich text, nested containers or the middle of a paragraph.
+    if (!["DIV", "P"].includes(nodes[i].tagName)) continue;
+    if (nodes[i].querySelector("div, p, blockquote, table, ul, ol")) continue;
+    const headerBlock = OUTLOOK_FROM_RE.test(texts[i]) && texts.slice(i + 1, i + 6).some((line) => OUTLOOK_SENT_RE.test(line));
+    if (SIG_RE.test(texts[i]) || quoteBoundary(texts, i) || headerBlock || mobileSignature(texts, i)) return nodes[i];
+  }
+  return null;
 }
 
 function nodesBefore(body, boundary) {

@@ -1,8 +1,9 @@
 // Ord-diff via vendorerad jsdiff (vendor/diff.min.js, BSD-3).
-import "../../vendor/diff.min.js"; // UMD → globalThis.Diff
+import * as DiffModule from "../../vendor/diff.min.js"; // UMD → globalThis.Diff
 
 export function wordDiff(oldText, newText) {
-  return globalThis.Diff.diffWordsWithSpace(oldText, newText)
+  const differ = globalThis.Diff || globalThis.self?.Diff || globalThis.window?.Diff || DiffModule.default || DiffModule;
+  return differ.diffWordsWithSpace(oldText, newText)
     .map(({ value, added, removed }) => ({
       value,
       added: !!added,
