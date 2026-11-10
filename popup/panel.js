@@ -9,6 +9,7 @@ import {
   saveSessionChoices
 } from "../src/lib/settings.js";
 import { hasHostPermission } from "../src/lib/host-permission.js";
+import { warnsOnShortResult } from "../src/lib/replacement.js";
 
 const t = (key, subs) => messenger.i18n.getMessage(key, subs);
 const $ = (id) => document.getElementById(id);
@@ -87,6 +88,7 @@ function renderJob(job) {
     confirmedChars = null;
     $("btn-apply").hidden = false;
     setComplexFallback(!!job.requiresPlainFallback);
+    $("warn-short-result").hidden = !warnsOnShortResult(job.ownSnapshot, job.resultText, job.level);
     showView("review");
     return;
   }
@@ -109,6 +111,7 @@ function renderError(error) {
       'sudo systemctl edit ollama --stdin <<<$\'[Service]\\nEnvironment="OLLAMA_ORIGINS=moz-extension://*"\' && sudo systemctl restart ollama'],
     "model-missing": [null, "errModelMissingHint", `ollama pull ${model}`],
     auth: ["errAuth", "errAuthHint", null],
+    truncated: ["errTruncated", null, null],
     credits: ["errCredits", null, null],
     "rate-limit": ["errRateLimit", null, null],
     "provider-unavailable": ["errProviderUnavailable", "errProviderUnavailableHint", null],
@@ -127,12 +130,13 @@ function renderError(error) {
 
   if (error?.data?.provider === "ollama-cloud") {
     if (code === "model-missing") map[code] = ["errCloudModelMissing", null, null];
-    if (code === "auth") map[code] = ["errCloudAuth", null, null];
     if (code === "rate-limit") map[code] = ["errCloudRateLimit", null, null];
   }
   const [msgKey, hintKey, command] = map[code] || [null, null, null];
+  const providerNames = { ollama: "Ollama Server", "ollama-cloud": "Ollama Cloud", openrouter: "OpenRouter", sglang: "SGLang" };
   $("error-message").textContent =
     code === "model-missing" ? t(msgKey, [model]) :
+    code === "auth" ? t(msgKey, [providerNames[error?.data?.provider || currentJob?.provider] || t("providerUnknown")]) :
     msgKey ? t(msgKey) : t("errGeneric", [detail || code]);
   $("error-hint").textContent = hintKey ? t(hintKey) : "";
   $("error-hint").hidden = !hintKey;

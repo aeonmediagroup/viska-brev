@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "__MSG_extName__",
   "description": "__MSG_extDesc__",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "default_locale": "en",
   "browser_specific_settings": {
     "gecko": {
@@ -42,19 +42,19 @@
   },
   "commands": {
     "_execute_compose_action": {
-      "suggested_key": { "default": "Ctrl+Alt+P" },
+      "suggested_key": { "default": "Alt+Shift+P" },
       "description": "__MSG_cmdOpenPanel__"
     },
     "proofread-level-spelling": {
-      "suggested_key": { "default": "Ctrl+Alt+1" },
+      "suggested_key": { "default": "Alt+Shift+1" },
       "description": "__MSG_cmdLevelSpelling__"
     },
     "proofread-level-grammar": {
-      "suggested_key": { "default": "Ctrl+Alt+2" },
+      "suggested_key": { "default": "Alt+Shift+2" },
       "description": "__MSG_cmdLevelGrammar__"
     },
     "proofread-level-extend": {
-      "suggested_key": { "default": "Ctrl+Alt+3" },
+      "suggested_key": { "default": "Alt+Shift+3" },
       "description": "__MSG_cmdLevelExtend__"
     }
   }

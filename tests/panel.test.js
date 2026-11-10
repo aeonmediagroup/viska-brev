@@ -48,12 +48,34 @@ describe("panel states", () => {
     expect($("view-review").hidden).toBe(true);
   });
   it.each([
-    [404, "model-missing", "errCloudModelMissing"], [401, "auth", "errCloudAuth"],
-    [403, "auth", "errCloudAuth"], [429, "rate-limit", "errCloudRateLimit"]
+    [404, "model-missing", "errCloudModelMissing"], [429, "rate-limit", "errCloudRateLimit"]
   ])("shows Cloud-specific error for HTTP %s", (_, code, key) => {
     port.emit({ type: "state", job: { state: "error", provider: "ollama-cloud", model: "m", error: { code, data: { provider: "ollama-cloud", model: "m" } } } });
     expect($("error-message").textContent).toBe(translate(key, ["m"]));
     expect($("error-command-box").hidden).toBe(true);
+  });
+  it.each(["ollama-cloud", "openrouter", "sglang"])('names the provider for authentication failures (%s)', (provider) => {
+    port.emit({ type: "state", job: { state: "error", provider, error: { code: "auth", data: { provider } } } });
+    const name = { "ollama-cloud": "Ollama Cloud", openrouter: "OpenRouter", sglang: "SGLang" }[provider];
+    expect($("error-message").textContent).toBe(translate("errAuth", [name]));
+  });
+  it("offers the Ollama CORS command on local HTTP 403", () => {
+    port.emit({ type: "state", job: { state: "error", provider: "ollama", error: { code: "cors", data: { provider: "ollama" } } } });
+    expect($("error-message").textContent).toBe(translate("errCors"));
+    expect($("error-command").textContent).toContain("OLLAMA_ORIGINS");
+    expect($("error-command-box").hidden).toBe(false);
+  });
+  it("renders truncation as an error without Replace", () => {
+    port.emit({ type: "state", job: { state: "error", error: { code: "truncated" } } });
+    expect($("error-message").textContent).toBe(translate("errTruncated"));
+    expect($("view-review").hidden).toBe(true);
+  });
+  it("warns on a short proofreading result, but not an extend result", () => {
+    review({ ownSnapshot: "x".repeat(401), resultText: "x".repeat(240), level: "grammar" });
+    expect($("warn-short-result").hidden).toBe(false);
+    expect($("btn-apply").disabled).toBe(false);
+    review({ ownSnapshot: "x".repeat(401), resultText: "x", level: "extend" });
+    expect($("warn-short-result").hidden).toBe(true);
   });
   it("offers Proofread again first and confirms only current own text", async () => {
     review();

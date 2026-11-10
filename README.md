@@ -15,6 +15,9 @@ npm install
 Load the directory as a temporary add-on in Thunderbird (Add-ons Manager,
 Debug Add-ons, Load Temporary Add-on, pick `manifest.json`).
 
+Default shortcuts: `Alt+Shift+P` opens the panel; `Alt+Shift+1`,
+`Alt+Shift+2`, and `Alt+Shift+3` run spelling, grammar, and extend.
+
 ## Test
 
 ```sh

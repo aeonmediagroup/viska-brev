@@ -1,11 +1,31 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { streamLines } from "../src/providers/common.js";
-import { streamChat } from "../src/providers/ollama.js";
+import { streamChat, contextSize } from "../src/providers/ollama.js";
 import { splitPlain, joinPlain } from "../src/lib/quote-splitter.js";
 import { MAX_DRAFT_CHARS, isDraftTooLong, canShowDiff, streamPreview } from "../src/lib/limits.js";
 import { createJob, persistJob, clearJob, purgeExpiredJobs, restoreJob } from "../src/lib/session.js";
+import { warnsOnShortResult } from "../src/lib/replacement.js";
 
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+describe("Ollama context and truncation", () => {
+  it("sizes local context to a bounded next power of two", () => {
+    expect(contextSize("s", "t")).toBe(4096);
+    expect(contextSize("x".repeat(6000), "")).toBe(8192);
+    expect(contextSize("x".repeat(12000), "")).toBe(16384);
+    expect(contextSize("x".repeat(60000), "")).toBe(32768);
+  });
+  it.each(["ollama", "ollama-cloud"])("rejects a %s response with done_reason length", async (provider) => {
+    let body;
+    vi.stubGlobal("fetch", async (_, init) => {
+      body = JSON.parse(init.body);
+      return new Response(new ReadableStream({ start(c) { c.enqueue(new TextEncoder().encode('{"message":{"content":"partial"},"done":true,"done_reason":"length"}\n')); c.close(); } }));
+    });
+    const config = { provider, apiKey: "key", model: "m", system: "x".repeat(6000), text: "t" };
+    await expect((async () => { for await (const _ of streamChat(config)) { /* drain */ } })()).rejects.toMatchObject({ code: "truncated" });
+    expect(body.options.num_ctx).toBe(provider === "ollama" ? 8192 : undefined);
+  });
+});
 
 describe("incomplete and cancelled streams", () => {
   it("rejects Ollama output without done and never treats partial output as final", async () => {
@@ -79,17 +99,38 @@ describe("session snapshots", () => {
     await clearJob(201);
     expect(session.values["job-201"]).toBeUndefined();
   });
-  it("timestamps local fallback and expires snapshots after 24 hours", async () => {
+  it("keeps fallback jobs only in memory and removes legacy disk snapshots", async () => {
     const local = storage(); vi.stubGlobal("browser", { storage: { local } });
+    local.values["job-203"] = { state: "review", ownSnapshot: "old draft" };
+    local.values.preferences = { unrelated: true };
     const job = createJob(202, { ownSnapshot: "Private draft" });
+    job.resultText = "Private result";
     await persistJob(job);
-    expect(local.values["job-202"].savedAt).toBeTypeOf("number");
-    local.values["job-203"] = { state: "review", savedAt: Date.now() - 86_400_001, ownSnapshot: "expired" };
+    expect(local.set).not.toHaveBeenCalled();
+    expect(await restoreJob(202)).toBe(job);
     await purgeExpiredJobs();
     expect(local.values["job-203"]).toBeUndefined();
+    expect(local.values.preferences).toEqual({ unrelated: true });
     await clearJob(202);
-    expect(local.values["job-202"]).toBeUndefined();
-    expect(await restoreJob(203)).toBeNull();
+    expect(await restoreJob(202)).toBeNull();
+  });
+  it("uses only local job keys when getKeys is supported", async () => {
+    const local = storage(); local.getKeys = vi.fn(async () => ["job-17", "preferences"]);
+    vi.stubGlobal("browser", { storage: { local } });
+    await purgeExpiredJobs();
+    expect(local.get).not.toHaveBeenCalled();
+    expect(local.remove).toHaveBeenCalledWith("job-17");
+  });
+});
+
+describe("short result warning", () => {
+  it("requires a trimmed original longer than 400 and a result strictly below 60 percent", () => {
+    expect(warnsOnShortResult("x".repeat(400), "", "grammar")).toBe(false);
+    expect(warnsOnShortResult(" x".repeat(201), "x".repeat(240), "grammar")).toBe(true);
+    expect(warnsOnShortResult("x".repeat(500), "x".repeat(300), "grammar")).toBe(false);
+    expect(warnsOnShortResult("x".repeat(500), "x".repeat(299), "spelling")).toBe(true);
+    expect(warnsOnShortResult("x".repeat(500), "x", "extend")).toBe(false);
+    expect(warnsOnShortResult("  " + "x".repeat(401) + "  ", "x".repeat(240) + "  ", "grammar")).toBe(true);
   });
 });
 

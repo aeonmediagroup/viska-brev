@@ -30,6 +30,28 @@ describe("options page startup", () => {
     expect(document.querySelector("#prompt-fields textarea")).not.toBeNull();
   });
 
+  it("shows an insecure SGLang key warning immediately after loading settings", async () => {
+    browser.storage.local.get.mockResolvedValue({ settings: { sglang: { baseUrl: "http://localhost:30000/v1", apiKey: "secret" } } });
+    document.documentElement.innerHTML = await readFile("options/options.html", "utf8");
+    await import("../options/options.js");
+    await vi.waitFor(() => expect(document.querySelector('[data-provider="sglang"] .http-warning').hidden).toBe(false));
+  });
+
+  it.each(["pagehide", "visibilitychange"])("flushes pending settings on %s", async (event) => {
+    document.documentElement.innerHTML = await readFile("options/options.html", "utf8");
+    await import("../options/options.js");
+    await vi.waitFor(() => expect(document.querySelector("#saved-indicator")?.textContent).toBe("Saved"));
+    const input = document.querySelector("#sglang-model");
+    input.value = "latest-model";
+    input.dispatchEvent(new Event("input"));
+    if (event === "visibilitychange") {
+      Object.defineProperty(document, "hidden", { configurable: true, value: true });
+      document.dispatchEvent(new Event(event));
+    } else window.dispatchEvent(new Event(event));
+    await vi.waitFor(() => expect(browser.storage.local.set).toHaveBeenCalledWith(expect.objectContaining({ settings: expect.objectContaining({ sglang: expect.objectContaining({ model: "latest-model" }) }) })));
+    if (event === "visibilitychange") delete document.hidden;
+  });
+
   it("defines every options and popup localization key in both languages", async () => {
     const sources = await Promise.all(["options/options.html", "options/options.js", "popup/panel.html", "popup/panel.js"].map((name) => readFile(name, "utf8")));
     const names = new Set();

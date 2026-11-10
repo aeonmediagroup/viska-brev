@@ -14,9 +14,24 @@ function localize() {
 }
 
 let state, promptLang = "sv", timer, queued = Promise.resolve();
+let pendingSave = false;
 function merge(base, patch) { const out = { ...base }; for (const [key, value] of Object.entries(patch || {})) out[key] = value && typeof value === "object" && !Array.isArray(value) ? merge(base[key] || {}, value) : value; return out; }
 function saveStatus(text, kind = "") { const el = $("saved-indicator"); el.textContent = text; el.className = `${kind} show`; }
-function schedule(patch) { state = merge(state, patch); saveStatus(i18n("settingsSaving"), "saving"); clearTimeout(timer); timer = setTimeout(() => { const snapshot = structuredClone(state); queued = queued.then(() => saveSettings(snapshot)).then((saved) => { state = merge(saved, state); saveStatus(i18n("settingsUi1"), "ok"); }, () => saveStatus(i18n("settingsSaveFailed"), "err")); }, 250); }
+function flushSave() {
+  if (!pendingSave) return queued;
+  clearTimeout(timer);
+  pendingSave = false;
+  const snapshot = structuredClone(state);
+  queued = queued.then(() => saveSettings(snapshot)).then((saved) => {
+    state = merge(saved, state);
+    if (!pendingSave) saveStatus(i18n("settingsUi1"), "ok");
+  }, () => saveStatus(i18n("settingsSaveFailed"), "err"));
+  return queued;
+}
+function schedule(patch) { state = merge(state, patch); pendingSave = true; saveStatus(i18n("settingsSaving"), "saving"); clearTimeout(timer); timer = setTimeout(flushSave, 250); }
+document.addEventListener("visibilitychange", () => { if (document.hidden) void flushSave(); });
+window.addEventListener("pagehide", () => { void flushSave(); });
+function updateHttpWarning() { document.querySelector('[data-provider="sglang"] .http-warning').hidden = !($("sglang-key").value && $("sglang-url").value.startsWith("http://")); }
 function config(id) { return id === "ollama-cloud" ? state.ollamaCloud : state[id]; }
 function setModels(card, models) { const list = card.querySelector("datalist"); list.textContent = ""; for (const model of models) { const option = document.createElement("option"); option.value = model.id || model.name || model.model; list.append(option); } }
 function connectionMessage(id, error) {
@@ -39,8 +54,9 @@ async function init() {
   state = await getSettings();
   const values = { "active-provider": state.activeProvider, "default-level": state.defaultLevel, "language-preference": state.languagePreference, "ollama-url": state.ollama.baseUrl, "ollama-model": state.ollama.model, "ollama-cloud-key": state.ollamaCloud.apiKey, "ollama-cloud-model": state.ollamaCloud.model, "openrouter-key": state.openrouter.apiKey, "openrouter-model": state.openrouter.model, "openrouter-provider": state.openrouter.provider || "", "openrouter-reasoning": state.openrouter.reasoning || "auto", "sglang-url": state.sglang.baseUrl, "sglang-key": state.sglang.apiKey, "sglang-model": state.sglang.model };
   for (const [id, value] of Object.entries(values)) $(id).value = value;
+  updateHttpWarning();
   $("openrouter-privacy").checked = state.openrouter.privacy; $("openrouter-fallbacks").checked = state.openrouter.allowFallbacks;
-  for (const [id, group, key] of [["ollama-url", "ollama", "baseUrl"], ["ollama-model", "ollama", "model"], ["ollama-cloud-key", "ollamaCloud", "apiKey"], ["ollama-cloud-model", "ollamaCloud", "model"], ["openrouter-key", "openrouter", "apiKey"], ["openrouter-model", "openrouter", "model"], ["openrouter-provider", "openrouter", "provider"], ["openrouter-privacy", "openrouter", "privacy"], ["openrouter-fallbacks", "openrouter", "allowFallbacks"], ["openrouter-reasoning", "openrouter", "reasoning"], ["sglang-url", "sglang", "baseUrl"], ["sglang-key", "sglang", "apiKey"], ["sglang-model", "sglang", "model"]]) bind(id, (value) => { schedule({ [group]: { [key]: value } }); if (group === "sglang") document.querySelector('[data-provider="sglang"] .http-warning').hidden = !($("sglang-key").value && $("sglang-url").value.startsWith("http://")); });
+  for (const [id, group, key] of [["ollama-url", "ollama", "baseUrl"], ["ollama-model", "ollama", "model"], ["ollama-cloud-key", "ollamaCloud", "apiKey"], ["ollama-cloud-model", "ollamaCloud", "model"], ["openrouter-key", "openrouter", "apiKey"], ["openrouter-model", "openrouter", "model"], ["openrouter-provider", "openrouter", "provider"], ["openrouter-privacy", "openrouter", "privacy"], ["openrouter-fallbacks", "openrouter", "allowFallbacks"], ["openrouter-reasoning", "openrouter", "reasoning"], ["sglang-url", "sglang", "baseUrl"], ["sglang-key", "sglang", "apiKey"], ["sglang-model", "sglang", "model"]]) bind(id, (value) => { schedule({ [group]: { [key]: value } }); if (group === "sglang") updateHttpWarning(); });
   bind("active-provider", (value) => schedule({ activeProvider: value })); bind("default-level", (value) => schedule({ defaultLevel: value })); bind("language-preference", (value) => schedule({ languagePreference: value }));
   for (const card of document.querySelectorAll(".provider-card")) { card.querySelector('[data-action="test"]').addEventListener("click", () => connect(card)); card.querySelector('[data-action="models"]').addEventListener("click", () => connect(card, true)); }
   for (const button of document.querySelectorAll("[data-show]")) button.addEventListener("click", () => { const input = $(button.dataset.show); input.type = input.type === "password" ? "text" : "password"; button.textContent = input.type === "password" ? i18n("settingsUi27") : i18n("settingsHide"); });

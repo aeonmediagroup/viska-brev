@@ -9,16 +9,16 @@
     "message": "Korrekturläs (Viska Brev)"
   },
   "cmdOpenPanel": {
-    "message": "Öppna korrekturpanelen"
+    "message": "Öppna korrekturpanelen (Alt+Shift+P)"
   },
   "cmdLevelSpelling": {
-    "message": "Korrekturläs: endast stavning"
+    "message": "Korrekturläs: endast stavning (Alt+Shift+1)"
   },
   "cmdLevelGrammar": {
-    "message": "Korrekturläs: grammatik och flyt"
+    "message": "Korrekturläs: grammatik och flyt (Alt+Shift+2)"
   },
   "cmdLevelExtend": {
-    "message": "Korrekturläs: utöka och polera"
+    "message": "Korrekturläs: utöka och polera (Alt+Shift+3)"
   },
   "levelSpelling": {
     "message": "Stavning"
@@ -184,7 +184,17 @@
     "message": "Installera den med kommandot nedan, eller välj en annan modell i inställningarna."
   },
   "errAuth": {
-    "message": "OpenRouter avvisade API-nyckeln."
+    "message": "$PROVIDER$ godtog inte API-nyckeln. Kontrollera den i inställningarna.",
+    "placeholders": { "PROVIDER": { "content": "$1" } }
+  },
+  "providerUnknown": {
+    "message": "Leverantören"
+  },
+  "errTruncated": {
+    "message": "Modellen fick slut på utrymme innan den blev klar. Prova ett kortare stycke eller en modell med större kontext."
+  },
+  "warnShortResult": {
+    "message": "Resultatet är mycket kortare än din text. Kontrollera ändringarna innan du ersätter."
   },
   "errAuthHint": {
     "message": "Kontrollera API-nyckeln i inställningarna."

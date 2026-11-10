@@ -9,6 +9,11 @@ import { classifyHttpStatus, streamLines } from "../src/providers/common.js";
 const stream = (parts) => new ReadableStream({ start(controller) { for (const part of parts) controller.enqueue(new TextEncoder().encode(part)); controller.close(); } });
 
 describe("state and message integration", () => {
+  it("uses Alt+Shift shortcuts without AltGr conflicts", async () => {
+    const manifest = JSON.parse(await (await import("node:fs/promises")).readFile("manifest.json", "utf8"));
+    expect(Object.values(manifest.commands).map((command) => command.suggested_key.default))
+      .toEqual(["Alt+Shift+P", "Alt+Shift+1", "Alt+Shift+2", "Alt+Shift+3"]);
+  });
   it("merges rapid autosave changes into the complete latest form", async () => {
     const saved = [];
     const autosave = createAutosave(async (value) => saved.push(structuredClone(value)), { provider: "ollama", model: "a" });
@@ -132,8 +137,18 @@ describe("remaining provider contracts", () => {
   });
 
   it.each([
-    [401, "auth"], [402, "credits"], [404, "model-missing"], [429, "rate-limit"], [503, "provider-unavailable"]
+    [401, "auth"], [403, "auth"], [402, "credits"], [404, "model-missing"], [429, "rate-limit"], [503, "provider-unavailable"]
   ])("maps HTTP %i to an actionable typed error", (status, code) => expect(classifyHttpStatus(status).code).toBe(code));
+
+  it("maps only local Ollama HTTP 403 to CORS, including model listing", async () => {
+    expect(classifyHttpStatus(403, { provider: "ollama" }).code).toBe("cors");
+    expect(classifyHttpStatus(401, { provider: "ollama" }).code).toBe("auth");
+    expect(classifyHttpStatus(403, { provider: "ollama-cloud" }).code).toBe("auth");
+    expect(classifyHttpStatus(403, { provider: "ollama", baseUrl: "https://ollama.com/api" }).code).toBe("auth");
+    vi.stubGlobal("fetch", async () => new Response("Forbidden", { status: 403 }));
+    const { listModels } = await import("../src/providers/ollama.js");
+    await expect(listModels({ baseUrl: "http://localhost:11434" })).rejects.toMatchObject({ code: "cors" });
+  });
 
   it.each([
     ['data: {"choices":[{"delta":{"reasoning":"thinking"},"finish_reason":"length"}]}\n\ndata: [DONE]\n\n', "token-limit"],

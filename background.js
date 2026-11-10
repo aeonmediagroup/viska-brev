@@ -101,6 +101,7 @@ messenger.runtime.onConnect.addListener((port) => {
   if (!match) return;
   const tabId = Number(match[1]);
   ports.set(tabId, port);
+  setBadge(tabId, "");
   port.onDisconnect.addListener(() => {
     if (ports.get(tabId) === port) ports.delete(tabId);
   });
@@ -175,6 +176,7 @@ async function runJob(tabId, { level, provider: providerId, backend, language })
 
   confirmedDrafts.delete(tabId);
   await session.clearJob(tabId);
+  setBadge(tabId, "");
   const prefs = await settingsMod.getSettings();
   providerId ||= backend || prefs.activeProvider;
   const details = await messenger.compose.getComposeDetails(tabId);
@@ -185,15 +187,11 @@ async function runJob(tabId, { level, provider: providerId, backend, language })
     : splitter.splitHtml(raw);
 
   if (!split.ownText) {
-    const snapshot = errorSnapshot(tabId, "nothing-to-proofread");
-    postToPanel(tabId, { type: "state", job: snapshot });
-    return snapshot;
+    return recordError(tabId, "nothing-to-proofread", session);
   }
 
   if (m.limits.isDraftTooLong(split.ownText)) {
-    const snapshot = errorSnapshot(tabId, "draft-too-long");
-    postToPanel(tabId, { type: "state", job: snapshot });
-    return snapshot;
+    return recordError(tabId, "draft-too-long", session);
   }
 
   let lang = language && language !== "auto" ? language : null;
@@ -206,9 +204,7 @@ async function runJob(tabId, { level, provider: providerId, backend, language })
   const providerConfig = m.providers.configForProvider(prefs, providerId);
   const model = providerConfig.model;
   if (!provider || !model || (["ollama-cloud", "openrouter"].includes(providerId) && !providerConfig.apiKey)) {
-    const snapshot = errorSnapshot(tabId, "missing-configuration");
-    postToPanel(tabId, { type: "state", job: snapshot });
-    return snapshot;
+    return recordError(tabId, "missing-configuration", session);
   }
 
   // En Ollama-server på nätverket (ej localhost) kräver körlägesbehörighet som
@@ -218,10 +214,7 @@ async function runJob(tabId, { level, provider: providerId, backend, language })
     providerConfig.baseUrl &&
     !(await hostPerm.hasHostPermission(providerConfig.baseUrl))
   ) {
-    const snapshot = errorSnapshot(tabId, "host-permission");
-    setBadge(tabId, "!");
-    postToPanel(tabId, { type: "state", job: snapshot });
-    return snapshot;
+    return recordError(tabId, "host-permission", session);
   }
 
   const job = session.createJob(tabId, {
@@ -306,20 +299,21 @@ async function runJob(tabId, { level, provider: providerId, backend, language })
     };
     job.diagnostics = m.diagnostics.sanitizeDiagnostics({ ...job, error: job.error });
     await session.persistJob(job);
-    setBadge(tabId, "!");
+    setBadge(tabId, ports.has(tabId) ? "" : "!");
     postToPanel(tabId, { type: "state", job: session.jobSnapshot(job) });
     return session.jobSnapshot(job);
   }
 }
 
-function errorSnapshot(tabId, code) {
-  return {
-    tabId,
-    state: "error",
-    error: { code, data: {} },
-    resultText: "",
-    ownSnapshot: ""
-  };
+async function recordError(tabId, code, session) {
+  const job = session.createJob(tabId, { ownSnapshot: "" });
+  job.state = "error";
+  job.error = { code, data: {} };
+  await session.persistJob(job);
+  setBadge(tabId, ports.has(tabId) ? "" : "!");
+  const snapshot = session.jobSnapshot(job);
+  postToPanel(tabId, { type: "state", job: snapshot });
+  return snapshot;
 }
 
 async function cancelJob(tabId) {

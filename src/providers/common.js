@@ -108,7 +108,10 @@ export function normalizeBaseUrl(baseUrl, fallback) {
   return url.toString().replace(/\/$/, "");
 }
 
-export function classifyHttpStatus(status, { model, provider, detail } = {}) {
+export function classifyHttpStatus(status, { model, provider, baseUrl, detail } = {}) {
+  if (status === 403 && provider === "ollama" && (!baseUrl || new URL(baseUrl).hostname !== "ollama.com")) {
+    return new ProviderError("cors", { model, provider });
+  }
   if (status === 401 || status === 403) return new ProviderError("auth", { model, provider });
   if (status === 402) return new ProviderError("credits", { model, provider });
   if (status === 404) return new ProviderError("model-missing", { model, provider });

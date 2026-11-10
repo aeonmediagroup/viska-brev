@@ -9,16 +9,16 @@
     "message": "Proofread (Viska Brev)"
   },
   "cmdOpenPanel": {
-    "message": "Open proofreading panel"
+    "message": "Open proofreading panel (Alt+Shift+P)"
   },
   "cmdLevelSpelling": {
-    "message": "Proofread: spelling only"
+    "message": "Proofread: spelling only (Alt+Shift+1)"
   },
   "cmdLevelGrammar": {
-    "message": "Proofread: grammar and flow"
+    "message": "Proofread: grammar and flow (Alt+Shift+2)"
   },
   "cmdLevelExtend": {
-    "message": "Proofread: extend and polish"
+    "message": "Proofread: extend and polish (Alt+Shift+3)"
   },
   "levelSpelling": {
     "message": "Spelling"
@@ -184,7 +184,17 @@
     "message": "Install it with the command below, or pick another model in settings."
   },
   "errAuth": {
-    "message": "OpenRouter rejected the API key."
+    "message": "$PROVIDER$ rejected the API key. Check it in settings.",
+    "placeholders": { "PROVIDER": { "content": "$1" } }
+  },
+  "providerUnknown": {
+    "message": "The provider"
+  },
+  "errTruncated": {
+    "message": "The model ran out of room before finishing. Try a shorter selection or a model with a larger context."
+  },
+  "warnShortResult": {
+    "message": "The result is much shorter than your text. Check the changes before replacing."
   },
   "errAuthHint": {
     "message": "Check the API key in settings."
