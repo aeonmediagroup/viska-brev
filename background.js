@@ -386,12 +386,12 @@ function setBadge(tabId, text) {
   if (text === "✓") {
     messenger.composeAction.setBadgeBackgroundColor({
       tabId,
-      color: "#16a34a"
+      color: "#2e7d32"
     });
   } else if (text === "!") {
     messenger.composeAction.setBadgeBackgroundColor({
       tabId,
-      color: "#dc2626"
+      color: "#b00020"
     });
   }
 }

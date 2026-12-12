@@ -1,29 +1,30 @@
-/* Viska-familjens palett — mintgrönt (#35dda0-serien) */
+/* Viska-familjens palett — Anslag, orange (samma profil som Viska för skrivbord, core/theme.py) */
 :root {
-  --accent: #14a06e;
-  --bg: #f4f7f5;
-  --fg: #1a1f1c;
-  --muted: #5c655f;
-  --border: #d5dcd8;
-  --surface: #ffffff;
+  color-scheme: light dark;
+  --accent: #bc3307;
+  --bg: #f8f6f0;
+  --fg: #21211e;
+  --muted: #62625c;
+  --border: #deddd5;
+  --surface: #fffefa;
   --on-accent: #ffffff;
-  --ok: #14a06e;
+  --ok: #2e7d32;
   --err: #b00020;
-  --warn-fg: #92400e;
+  --warn-fg: #7a4600;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent: #3ddc97;
-    --bg: #1a1e1c;
-    --fg: #e6eae8;
-    --muted: #9aa49e;
-    --border: #3c4540;
-    --surface: #242a27;
-    --on-accent: #10241b;
-    --ok: #3ddc97;
+    --accent: #ff946a;
+    --bg: #1e1f1d;
+    --fg: #f7f6ef;
+    --muted: #c0c1b9;
+    --border: #474842;
+    --surface: #292a27;
+    --on-accent: #26160f;
+    --ok: #66bb6a;
     --err: #ef7a85;
-    --warn-fg: #fde68a;
+    --warn-fg: #f9d27a;
   }
 }
 
@@ -78,7 +79,20 @@ main {
 .http-warning { color: var(--warn-fg); }
 button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-h1 { font-size: 20px; margin: 0 0 16px; }
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  margin: 0 0 16px;
+}
+h1::before {
+  content: "";
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  background: url("../icons/icon-48.png") center / contain no-repeat;
+}
 h2 {
   font-size: 15px;
   margin: 0 0 12px;

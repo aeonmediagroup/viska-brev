@@ -1,38 +1,42 @@
-/* Viska-familjens palett — mintgrönt (#35dda0-serien) */
+/* Viska-familjens palett — Anslag, orange (samma profil som Viska för skrivbord, core/theme.py) */
 :root {
-  --accent: #14a06e;
-  --accent-hover: #0f8a5e;
+  color-scheme: light dark;
+  --accent: #bc3307;
+  --accent-hover: #a22b05;
   --on-accent: #ffffff;
-  --bg: #f4f7f5;
-  --fg: #1a1f1c;
-  --muted: #5c655f;
-  --border: #d5dcd8;
-  --surface: #ffffff;
-  --ins-bg: #dcfce7;
-  --ins-fg: #166534;
-  --del-bg: #fee2e2;
-  --del-fg: #991b1b;
-  --warn-bg: #fef3c7;
-  --warn-fg: #92400e;
+  --bg: #f8f6f0;
+  --fg: #21211e;
+  --muted: #62625c;
+  --border: #deddd5;
+  --surface: #fffefa;
+  --ins-bg: #e3f1e3;
+  --ins-fg: #1f5f23;
+  --del-bg: #fbe3e6;
+  --del-fg: #8f0019;
+  --warn-bg: #fbecd0;
+  --warn-fg: #7a4600;
   --danger: #b00020;
+  --on-danger: #ffffff;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --accent: #3ddc97;
-    --accent-hover: #64edba;
-    --on-accent: #10241b;
-    --bg: #1a1e1c;
-    --fg: #e6eae8;
-    --muted: #9aa49e;
-    --border: #3c4540;
-    --surface: #242a27;
-    --ins-bg: #14532d;
-    --ins-fg: #bbf7d0;
-    --del-bg: #7f1d1d;
-    --del-fg: #fecaca;
-    --warn-bg: #78350f;
-    --warn-fg: #fde68a;
+    --accent: #ff946a;
+    --accent-hover: #ffab88;
+    --on-accent: #26160f;
+    --bg: #1e1f1d;
+    --fg: #f7f6ef;
+    --muted: #c0c1b9;
+    --border: #474842;
+    --surface: #292a27;
+    --ins-bg: #1f3d22;
+    --ins-fg: #b9e4bb;
+    --del-bg: #4a1d24;
+    --del-fg: #f5b6bd;
+    --warn-bg: #4a3300;
+    --warn-fg: #f9d27a;
+    --danger: #ef7a85;
+    --on-danger: #26160f;
   }
 }
 
@@ -54,7 +58,20 @@ header {
   margin-bottom: 10px;
 }
 
-h1 { font-size: 15px; margin: 0; }
+h1 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  margin: 0;
+}
+h1::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  background: url("../icons/icon-32.png") center / contain no-repeat;
+}
 
 .icon-btn {
   border: none;
@@ -133,7 +150,7 @@ button.primary:disabled { opacity: 0.5; cursor: default; }
 button.danger {
   padding: 10px;
   font-weight: 600;
-  color: #fff;
+  color: var(--on-danger);
   background: var(--danger);
   border: none;
   border-radius: 8px;
