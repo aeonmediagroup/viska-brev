@@ -1,6 +1,7 @@
 {
   "name": "viska-brev",
   "version": "0.5.2",
+  "license": "GPL-3.0-or-later",
   "private": true,
   "description": "Viska Brev, a Thunderbird proofreading extension.",
   "type": "module",

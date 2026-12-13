@@ -3,7 +3,7 @@ import { mkdir, readFile, readdir, rm, stat, writeFile } from "node:fs/promises"
 import path from "node:path";
 
 // Explicit allowlist of what ships in the XPI, relative to the repo root.
-const INCLUDE = ["_locales", "background.js", "icons", "manifest.json", "options", "popup", "src", "vendor"];
+const INCLUDE = ["LICENSE", "NOTICE.md", "_locales", "background.js", "icons", "manifest.json", "options", "popup", "src", "vendor"];
 const FIXED_TIME = new Date("2020-01-01T00:00:00Z");
 
 const crcTable = Array.from({ length: 256 }, (_, value) => {

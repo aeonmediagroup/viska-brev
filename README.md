@@ -52,6 +52,11 @@ accept that the hash changes.
    manifest, `data/versions.json` and `downloads/SHA256SUMS`.
 4. Update the version and SHA256 on the website pages and commit there.
 
+## License
+
+GPL-3.0-or-later. See `LICENSE`. The bundled jsdiff library (BSD-3-Clause) is listed in
+`NOTICE.md`.
+
 ## Related repositories
 
 - website: `../website`, gitlab `getviska.app`
