@@ -6,6 +6,15 @@ Server, Ollama Cloud, OpenRouter and SGLang. The Gecko ID is
 `viska-brev@idealvision.se`. The landing page and the self-hosted update feed
 live in the website repository.
 
+## Provider defaults
+
+Ollama Server stays local by default. For cloud use, we recommend Ollama Cloud
+with `kimi-k3`. OpenRouter defaults to `moonshotai/kimi-k3`. Every OpenRouter
+chat request requires zero data retention (`zdr: true`). Leave the provider ID
+blank for automatic routing among eligible providers, or enter `river`, for
+example, to disable fallback to other providers. A successful connection test
+checks credentials and model listing, not availability for the selected route.
+
 ## Development
 
 ```sh
