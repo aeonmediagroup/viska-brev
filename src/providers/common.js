@@ -45,6 +45,8 @@ export async function* streamLines(body, { signal, firstTokenTimeoutMs = 45_000,
   let timer;
   let rejectIdle;
   const idlePromise = new Promise((_, reject) => { rejectIdle = reject; });
+  // Keep-alive bytes must not keep an abandoned job running indefinitely.
+  const deadline = setTimeout(() => rejectIdle(new ProviderError("timeout")), 300_000);
   let rejectAbort;
   const abortPromise = new Promise((_, reject) => { rejectAbort = reject; });
   const onAbort = () => rejectAbort(new ProviderError("cancelled"));
@@ -63,7 +65,7 @@ export async function* streamLines(body, { signal, firstTokenTimeoutMs = 45_000,
       try { result = await Promise.race([reader.read(), idlePromise, abortPromise]); }
       catch (error) {
         if (signal?.aborted) throw new ProviderError("cancelled");
-        throw error;
+        throw error instanceof ProviderError ? error : new ProviderError("network");
       }
       if (result.done) break;
       received = true;
@@ -77,6 +79,7 @@ export async function* streamLines(body, { signal, firstTokenTimeoutMs = 45_000,
     if (buffer) yield buffer.endsWith("\r") ? buffer.slice(0, -1) : buffer;
   } finally {
     clearTimeout(timer);
+    clearTimeout(deadline);
     signal?.removeEventListener("abort", onAbort);
     if (signal?.aborted) signal.abortRequest?.();
     try { await reader.cancel(); } catch { /* no-op */ }
@@ -116,9 +119,12 @@ export function classifyHttpStatus(status, { model, provider, baseUrl, detail } 
   if (status === 402) return new ProviderError("credits", { model, provider });
   if (status === 404) return new ProviderError("model-missing", { model, provider });
   if (status === 408 || status === 504) return new ProviderError("timeout", { model, provider });
+  if (status === 429 && /quota|insufficient.credit|usage limit/i.test(detail)) return new ProviderError("credits", { model, provider });
   if (status === 429) return new ProviderError("rate-limit", { model, provider });
   if (status === 502 || status === 503) return new ProviderError("provider-unavailable", { model, provider });
-  return new ProviderError("generic", { model, provider, status, detail: String(detail || "").slice(0, 240) });
+  if (provider === "openrouter" && status === 400 && /reasoning/i.test(detail) &&
+      /mandatory|required|cannot be disabled|not supported/i.test(detail)) return new ProviderError("reasoning-required", { model, provider });
+  return new ProviderError("generic", { model, provider, status });
 }
 
 /** Model-aware output budget. Reasoning reserves at least 4096 output tokens. */
@@ -140,9 +146,11 @@ export const maxOutputTokens = (text) => outputBudget({ text });
 
 export function classifyCompletion({ visibleContent = "", reasoningContent = "", finishReason, nativeFinishReason, interrupted = false } = {}) {
   if (interrupted) return "interrupted";
-  if (visibleContent) return "partial";
+
   const reason = `${finishReason || ""} ${nativeFinishReason || ""}`.toLowerCase();
-  if (/length|token|budget|max/.test(reason)) return "budget-exhausted";
+  if (/length|token|budget|max/.test(reason)) return visibleContent ? "truncated" : "budget-exhausted";
+  if (/filter|error|cancel|abort/.test(reason)) return "interrupted";
+  if (visibleContent) return "partial";
   if (reasoningContent) return "reasoning-only";
   return "empty";
 }
@@ -150,4 +158,30 @@ export function classifyCompletion({ visibleContent = "", reasoningContent = "",
 export function shouldRetry({ attempt = 0, visibleContent = "", classification, cancelled = false } = {}) {
   return !cancelled && attempt === 0 && !visibleContent &&
     (classification === "budget-exhausted" || classification === "reasoning-only");
+}
+
+/** Keep the deadline active through JSON and HTTP error bodies, not just headers. */
+export async function requestProvider(url, options, { provider, model, baseUrl }, stream = false) {
+  const local = provider === "ollama";
+  const signal = withTimeout(options.signal, stream ? TIMEOUTS[local ? "local" : "remote"].firstTokenMs : 15_000);
+  try {
+    const response = await fetch(url, { ...options, signal, redirect: "error" });
+    if (!response.ok) {
+      const detail = await response.text();
+      throw classifyHttpStatus(response.status, { provider, model, baseUrl, detail });
+    }
+    if (!stream) {
+      const data = await response.json();
+      signal.dispose();
+      return data;
+    }
+    signal.clearTimeout();
+    return { body: response.body, signal };
+  } catch (error) {
+    signal.dispose();
+    if (error instanceof ProviderError) throw error;
+    const code = options.signal?.aborted ? "cancelled" : signal.timeoutReason() ? "timeout" :
+      error instanceof SyntaxError ? "incomplete_response" : local ? "ollama-down" : "network";
+    throw new ProviderError(code, { provider, model });
+  }
 }

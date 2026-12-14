@@ -185,7 +185,11 @@
   },
   "errAuth": {
     "message": "$PROVIDER$ rejected the API key. Check it in settings.",
-    "placeholders": { "PROVIDER": { "content": "$1" } }
+    "placeholders": {
+      "PROVIDER": {
+        "content": "$1"
+      }
+    }
   },
   "providerUnknown": {
     "message": "The provider"
@@ -200,13 +204,13 @@
     "message": "Check the API key in settings."
   },
   "errCredits": {
-    "message": "OpenRouter reports insufficient credits."
+    "message": "Your credits or quota have run out. Check your account with the provider."
   },
   "errRateLimit": {
-    "message": "OpenRouter rate limit reached — wait a moment and retry."
+    "message": "Too many requests. Wait a moment and try again."
   },
   "errTimeout": {
-    "message": "No response within 120 seconds. The model may still be loading — try again."
+    "message": "The request timed out. Try again in a moment."
   },
   "errEmpty": {
     "message": "The model returned an empty response. Try again or switch model."
@@ -309,7 +313,7 @@
     "message": "Create a key at openrouter.ai/keys"
   },
   "optModelFree": {
-    "message": "Model ID (e.g. google/gemma-3-12b-it)"
+    "message": "Model ID (e.g. moonshotai/kimi-k3)"
   },
   "optSectionPrompts": {
     "message": "Proofreading levels (prompts)"
@@ -453,7 +457,7 @@
     "message": "Refresh models"
   },
   "settingsUi31": {
-    "message": "Provider route"
+    "message": "Provider (optional)"
   },
   "settingsUi32": {
     "message": "Deny provider data collection"
@@ -495,7 +499,7 @@
     "message": "Automatic"
   },
   "settingsModelHint": {
-    "message": "Recommended model: deepseek-v4.1-flash:1017"
+    "message": "Recommended model: kimi-k3"
   },
   "settingsSaving": {
     "message": "Saving…"
@@ -653,5 +657,17 @@
   },
   "settingsKeyPrivacy": {
     "message": "API keys are stored in Thunderbird's local extension storage on this computer. They are not encrypted separately; anyone with access to your Thunderbird profile can read them."
+  },
+  "settingsRouteHint": {
+    "message": "OpenRouter only uses providers with zero data retention (ZDR). Enter a provider ID such as river to use only that provider, or leave blank for automatic selection."
+  },
+  "errNetwork": {
+    "message": "Could not reach the server. Check your connection and the server address, then try again."
+  },
+  "errApply": {
+    "message": "Could not confirm the replacement. Check the draft before trying again. You can still copy the suggestion."
+  },
+  "errRemoteModel": {
+    "message": "No matching endpoint. Check the model and provider in settings."
   }
 }

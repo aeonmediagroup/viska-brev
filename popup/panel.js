@@ -28,6 +28,7 @@ let settingsCache = null;
 // ------------------------------------------------------------------ i18n
 
 function localize() {
+  document.documentElement.lang = messenger.i18n.getUILanguage?.().startsWith("sv") ? "sv" : "en";
   for (const el of document.querySelectorAll("[data-i18n]")) {
     el.textContent = t(el.dataset.i18n);
   }
@@ -82,6 +83,7 @@ function renderJob(job) {
       $("diff-stats").textContent = t("reviewTooLong");
     }
     $("warn-draft-changed").hidden = true;
+    $("apply-error").hidden = true;
     $("btn-apply-anyway").hidden = true;
     $("btn-proofread-again").hidden = true;
     $("confirm-replace-own").hidden = true;
@@ -109,12 +111,13 @@ function renderError(error) {
     "host-permission": ["errHostPermission", "errHostPermissionHint", null],
     cors: ["errCors", "errCorsHint",
       'sudo systemctl edit ollama --stdin <<<$\'[Service]\\nEnvironment="OLLAMA_ORIGINS=moz-extension://*"\' && sudo systemctl restart ollama'],
-    "model-missing": [null, "errModelMissingHint", `ollama pull ${model}`],
+    "model-missing": ["errRemoteModel", null, null],
     auth: ["errAuth", "errAuthHint", null],
     truncated: ["errTruncated", null, null],
     credits: ["errCredits", null, null],
     "rate-limit": ["errRateLimit", null, null],
     "provider-unavailable": ["errProviderUnavailable", "errProviderUnavailableHint", null],
+    network: ["errNetwork", null, null],
     timeout: ["errTimeout", null, null],
     "missing-configuration": ["errMissingConfiguration", null, null],
     "first-token-timeout": ["errFirstTokenTimeout", null, null],
@@ -128,6 +131,9 @@ function renderError(error) {
     "draft-too-long": ["errDraftTooLong", null, null]
   };
 
+  if ((error?.data?.provider || currentJob?.provider) === "ollama") {
+    map["model-missing"] = ["errModelMissing", "errModelMissingHint", /^[a-z0-9][a-z0-9._:/-]*$/i.test(model) ? `ollama pull ${model}` : null];
+  }
   if (error?.data?.provider === "ollama-cloud") {
     if (code === "model-missing") map[code] = ["errCloudModelMissing", null, null];
     if (code === "rate-limit") map[code] = ["errCloudRateLimit", null, null];
@@ -207,7 +213,14 @@ async function run() {
 
 async function apply(force, plain = false) {
   pendingPlainReplace = plain;
-  const res = await messenger.runtime.sendMessage({ type: "apply", tabId, force, plain, confirmedChars });
+  $("apply-error").hidden = true;
+  let res;
+  try {
+    res = await messenger.runtime.sendMessage({ type: "apply", tabId, force, plain, confirmedChars });
+  } catch {
+    $("apply-error").hidden = false;
+    return;
+  }
   if (res?.ok) {
     pendingPlainReplace = false;
     showView("applied");
@@ -224,7 +237,7 @@ async function apply(force, plain = false) {
   } else if (res?.reason === "complex-html") {
     setComplexFallback(true);
   } else {
-    showView("idle");
+    $("apply-error").hidden = false;
   }
 }
 

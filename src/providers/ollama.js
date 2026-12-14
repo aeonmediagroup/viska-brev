@@ -1,4 +1,4 @@
-import { ProviderError, TIMEOUTS, classifyHttpStatus, isAbortError, jsonlLines, normalizeBaseUrl, withTimeout } from "./common.js";
+import { ProviderError, TIMEOUTS, jsonlLines, normalizeBaseUrl, requestProvider } from "./common.js";
 export const OLLAMA_DEFAULT_URL = "http://localhost:11434";
 export const OLLAMA_CLOUD_URL = "https://ollama.com/api";
 export const OLLAMA_DEFAULT_MODEL = "gemma3";
@@ -9,7 +9,45 @@ export function contextSize(system, text) {
   const estimated = Math.ceil((String(system || "") + String(text || "")).length / 3);
   return Math.min(32768, Math.max(4096, 2 ** Math.ceil(Math.log2(2 * estimated + 512))));
 }
-async function request(url, options, c) { const first = withTimeout(options.signal, TIMEOUTS.local.firstTokenMs); try { const response = await fetch(url, { ...options, signal: first }); response.requestSignal = first; return response; } catch (e) { first.dispose(); throw isAbortError(e) || first.aborted ? new ProviderError(options.signal?.aborted ? "cancelled" : "first-token-timeout") : new ProviderError("ollama-down", { provider: c.provider || "ollama" }); } finally { first.clearTimeout(); } }
-export async function listModels(config = {}) { if (typeof config === "string") config = { baseUrl: config }; if (cloud(config) && !config.apiKey) throw new ProviderError("auth", { provider: "ollama-cloud" }); const r = await request(endpoint(config, cloud(config) ? "/tags" : "/api/tags"), { headers: headers(config), signal: config.signal }, config); if (!r.ok) { try { throw classifyHttpStatus(r.status, { provider: cloud(config) ? "ollama-cloud" : "ollama", baseUrl: config.baseUrl, detail: await r.text().catch(() => "") }); } finally { r.requestSignal.dispose(); } } try { return (await r.json()).models || []; } finally { r.requestSignal.dispose(); } }
+function providerFor(config) {
+  if (cloud(config) && !config.apiKey) throw new ProviderError("auth", { provider: "ollama-cloud" });
+  return cloud(config) ? "ollama-cloud" : "ollama";
+}
+
+export async function listModels(config = {}) {
+  if (typeof config === "string") config = { baseUrl: config };
+  const provider = providerFor(config);
+  const data = await requestProvider(endpoint(config, cloud(config) ? "/tags" : "/api/tags"),
+    { headers: headers(config), signal: config.signal }, { provider, baseUrl: config.baseUrl });
+  return data.models || [];
+}
 export async function testConnection(config = {}) { const models = await listModels(config); return { ok: true, models }; }
-export async function* streamChat(config) { if (cloud(config) && !config.apiKey) throw new ProviderError("auth", { provider: "ollama-cloud" }); const provider = cloud(config) ? "ollama-cloud" : "ollama"; const r = await request(endpoint(config, cloud(config) ? "/chat" : "/api/chat"), { method: "POST", headers: headers(config), signal: config.signal, body: JSON.stringify({ model: config.model, messages: [{ role: "system", content: config.system }, { role: "user", content: config.text }], stream: true, options: { temperature: 0, ...(!cloud(config) ? { num_ctx: contextSize(config.system, config.text) } : {}) }, ...(cloud(config) ? { think: false } : {}) }) }, config); if (!r.ok) { try { throw classifyHttpStatus(r.status, { provider, baseUrl: config.baseUrl, model: config.model, detail: await r.text().catch(() => "") }); } finally { r.requestSignal.dispose(); } } try { for await (const line of jsonlLines(r.body, { signal: r.requestSignal, idleTimeoutMs: TIMEOUTS.local.idleMs })) { if (!line.trim()) continue; let e; try { e = JSON.parse(line); } catch { continue; } if (e.error) throw new ProviderError(/not found/i.test(e.error) ? "model-missing" : "generic", { provider, model: config.model }); const piece = e.message?.content || ""; if (piece) { yield { piece, provider, model: config.model }; } if (e.done) { if (e.done_reason === "length") throw new ProviderError("truncated", { provider, model: config.model }); return; } } throw new ProviderError("incomplete_response", { provider, model: config.model }); } finally { r.requestSignal.dispose(); } }
+
+export async function* streamChat(config) {
+  const provider = providerFor(config);
+  const { model, system, text, baseUrl } = config;
+  const timeouts = cloud(config) ? TIMEOUTS.remote : TIMEOUTS.local;
+  const { body, signal } = await requestProvider(endpoint(config, cloud(config) ? "/chat" : "/api/chat"), {
+    method: "POST", headers: headers(config), signal: config.signal,
+    body: JSON.stringify({
+      model, messages: [{ role: "system", content: system }, { role: "user", content: text }],
+      stream: true, think: false,
+      options: { temperature: 0, ...(!cloud(config) ? { num_ctx: contextSize(system, text) } : {}) }
+    })
+  }, { provider, model, baseUrl }, true);
+  try {
+    for await (const line of jsonlLines(body, { signal, firstTokenTimeoutMs: timeouts.firstTokenMs, idleTimeoutMs: timeouts.idleMs })) {
+      if (!line.trim()) continue;
+      let event;
+      try { event = JSON.parse(line); } catch { throw new ProviderError("incomplete_response", { provider, model }); }
+      if (event.error) throw new ProviderError(/not found/i.test(event.error) ? "model-missing" : "generic", { provider, model });
+      const piece = event.message?.content;
+      if (piece) yield { piece, provider, model };
+      if (event.done) {
+        if (event.done_reason === "length") throw new ProviderError("truncated", { provider, model });
+        return;
+      }
+    }
+    throw new ProviderError("incomplete_response", { provider, model });
+  } finally { signal.dispose(); }
+}

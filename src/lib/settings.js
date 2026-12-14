@@ -2,11 +2,28 @@ import svPrompts from "../prompts/sv.js";
 import enPrompts from "../prompts/en.js";
 export const LEVELS = ["spelling", "grammar", "extend"];
 export const DEFAULT_PROMPTS = { sv: svPrompts, en: enPrompts };
-export const DEFAULTS = Object.freeze({ schemaVersion: 4, activeProvider: "ollama", ollama: { baseUrl: "http://localhost:11434", model: "gemma3" }, ollamaCloud: { baseUrl: "https://ollama.com/api", apiKey: "", model: "deepseek-v4.1-flash:1017" }, openrouter: { apiKey: "", model: "google/gemma-3-12b-it", provider: "", privacy: true, allowFallbacks: true, reasoning: false }, sglang: { baseUrl: "http://localhost:30000/v1", apiKey: "", model: "" }, defaultLevel: "grammar", languagePreference: "auto", promptOverrides: { sv: {}, en: {} } });
+export const DEFAULTS = Object.freeze({ schemaVersion: 5, activeProvider: "ollama", ollama: { baseUrl: "http://localhost:11434", model: "gemma3" }, ollamaCloud: { baseUrl: "https://ollama.com/api", apiKey: "", model: "kimi-k3" }, openrouter: { apiKey: "", model: "moonshotai/kimi-k3", provider: "" }, sglang: { baseUrl: "http://localhost:30000/v1", apiKey: "", model: "" }, defaultLevel: "grammar", languagePreference: "auto", promptOverrides: { sv: {}, en: {} } });
 export function deepMerge(base, patch) { const out = { ...base }; for (const [k, v] of Object.entries(patch || {})) { if (v === undefined) continue; out[k] = v && typeof v === "object" && !Array.isArray(v) && base[k] && typeof base[k] === "object" && !Array.isArray(base[k]) ? deepMerge(base[k], v) : v; } return out; }
-/** Convert 0.3.x settings without dropping user backend, models, prompts or routing. */
-export function migrateSettings(stored) { if (!stored) return deepMerge(DEFAULTS, {}); const old = stored; if (old.schemaVersion >= 2) { const patch = { ...old, schemaVersion: 4 }; if (old.schemaVersion < 4) { const cloudModel = old.ollamaCloud?.model; const oldDefault = cloudModel === "deepseek-v4.1-flash" || (old.schemaVersion < 3 && cloudModel === "gemma3"); if (oldDefault || !cloudModel) patch.ollamaCloud = { ...old.ollamaCloud, model: "deepseek-v4.1-flash:1017" }; } return deepMerge(DEFAULTS, patch); } const activeProvider = old.activeProvider || (old.backend === "openrouter" ? "openrouter" : "ollama"); return deepMerge(DEFAULTS, { ...old, schemaVersion: 2, activeProvider, ollama: old.ollama, openrouter: old.openrouter, ollamaCloud: old.ollamaCloud, sglang: old.sglang }); }
-export async function getSettings() { const stored = await browser.storage.local.get("settings"); const next = migrateSettings(stored.settings); if (stored.settings && stored.settings.schemaVersion !== 4) await browser.storage.local.set({ settings: next }); return next; }
+/** Migrate only known defaults; keep custom models and the local-first backend. */
+export function migrateSettings(stored = {}) {
+  const version = stored?.schemaVersion || 1;
+  const next = structuredClone(deepMerge(DEFAULTS, stored));
+  if (version < 5) {
+    next.schemaVersion = 5;
+    if (!stored?.activeProvider && stored?.backend === "openrouter") next.activeProvider = "openrouter";
+    const model = next.ollamaCloud.model;
+    if (!model || model === "deepseek-v4.1-flash:1017" ||
+        (version < 4 && model === "deepseek-v4.1-flash") || (version < 3 && model === "gemma3")) {
+      next.ollamaCloud.model = DEFAULTS.ollamaCloud.model;
+    }
+    if (next.openrouter.model === "google/gemma-3-12b-it") next.openrouter.model = DEFAULTS.openrouter.model;
+    delete next.openrouter.privacy;
+    delete next.openrouter.allowFallbacks;
+    delete next.openrouter.reasoning;
+  }
+  return next;
+}
+export async function getSettings() { const stored = await browser.storage.local.get("settings"); const next = migrateSettings(stored.settings); if (stored.settings && stored.settings.schemaVersion !== DEFAULTS.schemaVersion) await browser.storage.local.set({ settings: next }); return next; }
 export async function saveSettings(patch) { const current = await getSettings(); const next = deepMerge(current, patch); await browser.storage.local.set({ settings: next }); return next; }
 export function resolvePrompt(settings, language, level) { const lang = language in DEFAULT_PROMPTS ? language : "en"; const override = settings.promptOverrides?.[lang]?.[level]; return (override && override.trim()) || DEFAULT_PROMPTS[lang][level]; }
 const sessionArea = () => browser.storage.session ?? browser.storage.local;

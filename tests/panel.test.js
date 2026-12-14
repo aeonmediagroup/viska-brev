@@ -30,6 +30,15 @@ const $ = (id) => document.getElementById(id);
 const review = (overrides = {}) => port.emit({ type: "state", job: { state: "review", ownSnapshot: "Hello", resultText: "Hi", provider: "ollama", model: "m", ...overrides } });
 
 describe("panel states", () => {
+  it("keeps the review and copy action available after an apply failure", async () => {
+    review();
+    messenger.runtime.sendMessage.mockRejectedValueOnce(new Error());
+    $("btn-apply").click();
+    await vi.waitFor(() => expect($("apply-error").hidden).toBe(false));
+    expect($("view-review").hidden).toBe(false);
+    expect($("btn-copy-result").disabled).toBe(false);
+  });
+
   it("keeps radio selection, tabindex and keyboard arrows synchronized", () => {
     const group = $("seg-level");
     expect(group.getAttribute("role")).toBe("radiogroup");

@@ -57,6 +57,7 @@
     </div>
     <div id="diff-view"></div>
     <p id="warn-draft-changed" class="warning" data-i18n="warnDraftChanged" hidden></p><p id="confirm-replace-own" class="warning" hidden></p>
+    <p id="apply-error" class="warning" role="alert" data-i18n="errApply" hidden></p>
     <p id="warn-complex-html" class="warning" data-i18n="warnComplexHtml" hidden></p>
     <p id="warn-short-result" class="warning" data-i18n="warnShortResult" role="alert" hidden></p>
     <div class="btn-row">
@@ -69,7 +70,7 @@
 
   <!-- Error -->
   <section id="view-error" hidden>
-    <p id="error-message" class="error-text"></p>
+    <p id="error-message" role="alert" class="error-text"></p>
     <p id="error-hint" class="hint"></p>
     <details><summary data-i18n="panelDiagnostics"></summary><pre id="diagnostics"></pre><button id="btn-copy-diagnostics" data-i18n="panelCopyDiagnostics"></button></details>
     <div id="error-command-box" hidden>

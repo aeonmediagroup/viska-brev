@@ -185,7 +185,11 @@
   },
   "errAuth": {
     "message": "$PROVIDER$ godtog inte API-nyckeln. Kontrollera den i inställningarna.",
-    "placeholders": { "PROVIDER": { "content": "$1" } }
+    "placeholders": {
+      "PROVIDER": {
+        "content": "$1"
+      }
+    }
   },
   "providerUnknown": {
     "message": "Leverantören"
@@ -200,13 +204,13 @@
     "message": "Kontrollera API-nyckeln i inställningarna."
   },
   "errCredits": {
-    "message": "OpenRouter rapporterar otillräckliga krediter."
+    "message": "Ditt saldo eller din kvot är slut. Kontrollera ditt konto hos leverantören."
   },
   "errRateLimit": {
-    "message": "OpenRouters gräns nådd — vänta en stund och försök igen."
+    "message": "För många anrop. Vänta en stund och försök igen."
   },
   "errTimeout": {
-    "message": "Inget svar inom 120 sekunder. Modellen kan hålla på att laddas — försök igen."
+    "message": "Tidsgränsen för anropet gick ut. Försök igen om en stund."
   },
   "errEmpty": {
     "message": "Modellen gav ett tomt svar. Försök igen eller byt modell."
@@ -309,7 +313,7 @@
     "message": "Skapa en nyckel på openrouter.ai/keys"
   },
   "optModelFree": {
-    "message": "Modell-ID (t.ex. google/gemma-3-12b-it)"
+    "message": "Modell-ID (t.ex. moonshotai/kimi-k3)"
   },
   "optSectionPrompts": {
     "message": "Korrekturnivåer (promptar)"
@@ -453,7 +457,7 @@
     "message": "Uppdatera modeller"
   },
   "settingsUi31": {
-    "message": "Leverantörsval"
+    "message": "Leverantör (valfritt)"
   },
   "settingsUi32": {
     "message": "Tillåt inte att leverantören sparar data"
@@ -495,7 +499,7 @@
     "message": "Automatiskt"
   },
   "settingsModelHint": {
-    "message": "Rekommenderad modell: deepseek-v4.1-flash:1017"
+    "message": "Rekommenderad modell: kimi-k3"
   },
   "settingsSaving": {
     "message": "Sparar…"
@@ -653,5 +657,17 @@
   },
   "settingsKeyPrivacy": {
     "message": "API-nycklar sparas i Thunderbirds lokala tilläggslagring på den här datorn. De krypteras inte separat; den som kommer åt din Thunderbird-profil kan läsa dem."
+  },
+  "settingsRouteHint": {
+    "message": "OpenRouter använder bara leverantörer med nollagring (ZDR). Ange ett leverantörs-ID, till exempel river, för att låsa valet. Lämna tomt för automatiskt val."
+  },
+  "errNetwork": {
+    "message": "Det gick inte att nå servern. Kontrollera nätverksanslutningen och serveradressen och försök igen."
+  },
+  "errApply": {
+    "message": "Det gick inte att bekräfta ersättningen. Kontrollera utkastet innan du försöker igen. Du kan fortfarande kopiera förslaget."
+  },
+  "errRemoteModel": {
+    "message": "Ingen matchande tjänst hittades. Kontrollera modell och leverantör i inställningarna."
   }
 }
