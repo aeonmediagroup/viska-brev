@@ -1,7 +1,7 @@
 // Bakgrundsorkestrator (MV3 event page, klassiskt skript).
-// Äger alla nätverksanrop och jobbtillstånd; popupen är bara en vy.
-// Moduler laddas med dynamisk import (klassiska skript kan inte använda
-// statisk import, men import() fungerar i Thunderbirds event pages).
+// Owns all network calls and job state; the popup is only a view.
+// Modules are loaded with dynamic import (classic scripts cannot use static
+// import, but import() works in Thunderbird event pages).
 "use strict";
 
 let modsPromise = null;
@@ -26,7 +26,7 @@ function mods() {
 }
 
 const confirmedDrafts = new Map(); // tabId → user text shown in the confirmation
-const ports = new Map(); // tabId → Port (öppen popup-panel)
+const ports = new Map(); // tabId → Port (open popup panel)
 
 void mods().then(({ session }) => session.purgeExpiredJobs());
 
@@ -46,7 +46,7 @@ messenger.runtime.onInstalled.addListener(() => {
         title: messenger.i18n.getMessage(msgKey),
         contexts: ["compose_action_menu"]
       },
-      () => void messenger.runtime.lastError // "already exists" är ofarligt
+      () => void messenger.runtime.lastError // "already exists" is harmless
     );
   }
   messenger.menus.create(
@@ -117,7 +117,7 @@ function postToPanel(tabId, message) {
   }
 }
 
-// När compose-fliken stängs ska inget utkast finnas kvar i tilläggslagringen.
+// When the compose tab closes, no draft may remain in the extension storage.
 messenger.tabs.onRemoved.addListener((tabId) => { void discardJob(tabId); });
 
 // ------------------------------------------------------ meddelandeprotokoll
@@ -142,7 +142,7 @@ messenger.runtime.onMessage.addListener((msg) => {
   return undefined;
 });
 
-// Snabbtitt på utkastet när panelen öppnas: egen text + detekterat språk.
+// Quick look at the draft when the panel opens: own text + detected language.
 async function inspectDraft(tabId) {
   const { splitter, detect } = await mods();
   const details = await messenger.compose.getComposeDetails(tabId);
@@ -164,13 +164,13 @@ async function getState(tabId) {
   return session.jobSnapshot(job);
 }
 
-// ---------------------------------------------------------------- körning
+// ---------------------------------------------------------------- run
 
 async function runJob(tabId, { level, provider: providerId, backend, language }) {
   const m = await mods();
   const { session, splitter, detect, settings: settingsMod, common, hostPerm } = m;
 
-  // Avbryt ev. pågående jobb för samma flik.
+  // Cancel any running job for the same tab.
   const existing = session.getJob(tabId);
   existing?.controller?.abort();
 
@@ -207,9 +207,9 @@ async function runJob(tabId, { level, provider: providerId, backend, language })
     return recordError(tabId, "missing-configuration", session);
   }
 
-  // En Ollama-server på nätverket (ej localhost) kräver körlägesbehörighet som
-  // bara kan begäras från en användargest — alltså i inställningarnas
-  // "Testa anslutning". Saknas den blockeras anropet tyst; ge tydligt fel.
+  // An Ollama server on the network (not localhost) needs a runtime permission
+  // that can only be requested from a user gesture, i.e. in the settings
+  // "Test connection". If it is missing the call is blocked silently; give a clear error.
   if (
     providerConfig.baseUrl &&
     !(await hostPerm.hasHostPermission(providerConfig.baseUrl))
@@ -265,9 +265,9 @@ async function runJob(tabId, { level, provider: providerId, backend, language })
       throw new common.ProviderError("empty");
     }
 
-    // Förhandsbedöm granskningens ersättningsväg. Själva racevakten görs
-    // fortfarande vid Ersätt, men panelen kan direkt visa när bara den
-    // uttryckliga rena-stycken-vägen är säker.
+    // Pre-assess the replacement path for the review. The race guard still
+    // runs at Replace, but the panel can show right away when only the
+    // explicit plain-paragraph path is safe.
     if (!isPlainText) {
       job.requiresPlainFallback = !splitter.patchHtmlText(
         raw,
@@ -289,7 +289,7 @@ async function runJob(tabId, { level, provider: providerId, backend, language })
     return session.jobSnapshot(job);
   } catch (err) {
     if (job.controller.signal.aborted) {
-      // Avbrutet av användaren — jobbet är redan städat av cancelJob.
+      // Cancelled by the user; the job has already been cleaned up by cancelJob.
       return null;
     }
     job.state = "error";
@@ -336,7 +336,7 @@ async function discardJob(tabId) {
   return null;
 }
 
-// --------------------------------------------------------------- Ersätt
+// --------------------------------------------------------------- Replace
 
 async function applyJob(tabId, force, plain, confirmedChars) {
   const { session, splitter, replacement } = await mods();
@@ -345,7 +345,7 @@ async function applyJob(tabId, force, plain, confirmedChars) {
     return { ok: false, reason: "no-job" };
   }
 
-  // Racevakt: hämta utkastet på nytt och jämför med snapshot från körningen.
+  // Race guard: fetch the draft again and compare it with the snapshot from the run.
   const details = await messenger.compose.getComposeDetails(tabId);
   const isPlainText = details.isPlainText;
   const raw = isPlainText ? details.plainTextBody : details.body;

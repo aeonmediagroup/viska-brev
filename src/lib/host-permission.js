@@ -1,15 +1,15 @@
-// Runtime-värdbehörighet för användardefinierad Ollama-server.
+// Runtime host permission for a user-defined Ollama server.
 //
-// localhost/127.0.0.1:11434 täcks av manifestets required host_permissions.
-// Alla andra värdar (LAN/fjärr) är okända vid bygget och kräver därför en
-// körlägesbehörighet — annars blockeras anropet av både mixed-content-spärren
-// (endast localhost räknas som "potentially trustworthy") och CORS.
+// localhost/127.0.0.1:11434 is covered by the manifest's required host_permissions.
+// All other hosts (LAN/remote) are unknown at build time and therefore need a
+// runtime permission, otherwise the call is blocked by both the mixed-content
+// rule (only localhost counts as "potentially trustworthy") and CORS.
 //
-// optional_host_permissions: ["*://*/*"] i manifestet gör att vilken värd som
-// helst KAN begäras; den faktiska beviljningen sker per origin när användaren
-// trycker "Testa anslutning".
+// optional_host_permissions: ["*://*/*"] in the manifest means any host CAN be
+// requested; the actual grant happens per origin when the user presses
+// "Test connection".
 
-// → "http://host:port/*" eller null om URL:en inte går att tolka.
+// → "http://host:port/*" or null if the URL cannot be parsed.
 export function originPattern(baseUrl) {
   try {
     const u = new URL(baseUrl);
@@ -40,7 +40,7 @@ export function warnsOnInsecureKey(baseUrl, apiKey) {
   return Boolean(apiKey && validateProviderUrl(baseUrl).insecure);
 }
 
-// Har vi redan behörighet för värden? Kräver ingen användargest (contains).
+// Do we already have permission for the host? Needs no user gesture (contains).
 export async function hasHostPermission(baseUrl) {
   const pattern = originPattern(baseUrl);
   if (!pattern) return false;
@@ -51,10 +51,10 @@ export async function hasHostPermission(baseUrl) {
   }
 }
 
-// Begär behörighet för värden. MÅSTE anropas från en användargest (knappklick)
-// — request() är därför första await:en i anroparen så att aktiveringen lever.
-// Redan beviljade origins (t.ex. localhost) returnerar true utan dialog.
-// Returnerar false om användaren nekar eller URL:en är ogiltig.
+// Request permission for the host. MUST be called from a user gesture (button
+// click), so request() is the first await in the caller to keep the activation alive.
+// Origins that are already granted (e.g. localhost) return true without a dialog.
+// Returns false if the user denies or the URL is invalid.
 export async function requestHostPermission(baseUrl) {
   const pattern = originPattern(baseUrl);
   if (!pattern) return false;

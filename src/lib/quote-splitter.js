@@ -1,11 +1,11 @@
 import * as DiffModule from "../../vendor/diff.min.js";
 import { canShowDiff } from "./limits.js";
 
-// Separerar användarens egen text från citat och signatur, i både
-// ren text och HTML. Citat/signatur returneras orörda och återmonteras
-// exakt vid Ersätt — de får aldrig skickas till modellen eller skadas.
+// Separates the user's own text from quotes and signature, in both plain
+// text and HTML. Quote/signature are returned untouched and reassembled
+// exactly on Replace; they must never be sent to the model or damaged.
 
-// Svarshuvud: "Den 2 juli 2026 skrev Anna:" / "On July 2, 2026 ... wrote:"
+// Reply header: "Den 2 juli 2026 skrev Anna:" / "On July 2, 2026 ... wrote:"
 const CITE_HEADER_RE = /^(?:Den .{3,120} skrev[^:]*:|On .{3,120} wrote:|Am .{3,120} schrieb[^:]*:|Le .{3,120} a écrit\s*:)\s*$/i;
 const FORWARDED_RE = /^-{5,}\s*(?:Forwarded message|Vidarebefordrat meddelande)\s*-{5,}\s*$/i;
 const ORIGINAL_RE = /^-{5,}\s*(?:Original Message|Ursprungligt meddelande)\s*-{5,}\s*$/i;
@@ -19,9 +19,9 @@ function quoteBoundary(lines, i) {
 function mobileSignature(lines, i) {
   return MOBILE_SIG_RE.test(lines[i].trim()) && lines.slice(i + 1).every((line) => !line.trim());
 }
-const SIG_RE = /^-- ?$/; // RFC 3676: "-- " (Thunderbird), tillåt även "--"
+const SIG_RE = /^-- ?$/; // RFC 3676: "-- " (Thunderbird), also allow "--"
 
-// ---------------------------------------------------------------- ren text
+// ---------------------------------------------------------------- plain text
 
 // → { ownText, prefix, suffix, tail, inlineReplyDetected }
 // Originalet = prefix + ownText + suffix + tail (byte-exakt).
@@ -91,9 +91,9 @@ export function splitHtml(html) {
   };
 }
 
-// Bygger ny body-HTML: modellens tomrad-separerade stycken blir semantiska
-// Thunderbird-P-element, utan tomma wrappers mellan dem. Allt från
-// citat-/signaturgränsen och nedåt lämnas orört.
+// Builds new body HTML: the model's blank-line-separated paragraphs become
+// semantic Thunderbird P elements, with no empty wrappers between them.
+// Everything from the quote/signature boundary downwards is left untouched.
 export function joinHtml(html, newText) {
   const doc = new DOMParser().parseFromString(html || "", "text/html");
   const boundary = firstBoundary(doc);
@@ -230,9 +230,9 @@ function replaceOwnHtmlRegion(doc, region, boundary, newText, template = null) {
     lastWrapper = paragraph;
   }
   if (boundary) {
-    // P-element har Thunderbirds naturliga styckeavstånd före den skyddade
-    // signaturen/citatet. En extra tom DIV skulle ge dubbelt avstånd. Behåll
-    // en separator endast som försvar för ett tomt ersättningsresultat.
+    // P elements have Thunderbird's natural paragraph spacing before the
+    // protected signature/quote. An extra empty DIV would double the spacing.
+    // Keep a separator only as a safeguard for an empty replacement result.
     if (lastWrapper?.tagName !== "P") {
       const sep = doc.createElement("div");
       sep.appendChild(doc.createElement("br"));
@@ -277,7 +277,7 @@ function appendParagraphText(doc, paragraph, text) {
   }
 }
 
-// Första citat-/signaturnodens förfader som är direkt barn till body.
+// The ancestor of the first quote/signature node that is a direct child of body.
 function findBoundary(doc) {
   const el = doc.body.querySelector(BOUNDARY_SELECTOR);
   if (!el) return null;
@@ -320,8 +320,8 @@ function nodesBefore(body, boundary) {
   return out;
 }
 
-// DOMParser-dokument saknar layout (ingen innerText) — konvertera manuellt:
-// <br> → radbrytning, blockelement → egen rad.
+// DOMParser documents have no layout (no innerText), so convert manually:
+// <br> → line break, block element → its own line.
 const BLOCK_TAGS = new Set([
   "DIV", "P", "LI", "TR", "BLOCKQUOTE", "PRE", "H1", "H2", "H3", "H4",
   "H5", "H6", "UL", "OL", "TABLE", "SECTION", "ARTICLE", "HEADER", "FOOTER"

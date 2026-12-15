@@ -1,6 +1,6 @@
-// Jobbtillstånd per compose-flik. Hålls i minnet (AbortController kan inte
-// serialiseras) och speglas serialiserbart till storage.session så att ett
-// färdigt resultat överlever att event-sidan somnar.
+// Job state per compose tab. Kept in memory (an AbortController cannot be
+// serialised) and mirrored in serialisable form to storage.session so that a
+// finished result survives the event page going to sleep.
 const jobs = new Map(); // tabId → job
 
 const storageKey = (tabId) => `job-${tabId}`;
@@ -48,7 +48,7 @@ export function getJob(tabId) {
   return jobs.get(tabId) || null;
 }
 
-// Serialiserbar vy av jobbet — det som popupen behöver för att rita om sig.
+// Serialisable view of the job: what the popup needs to redraw itself.
 export function jobSnapshot(job) {
   if (!job) return null;
   const { controller, ...rest } = job;
@@ -61,7 +61,7 @@ export async function persistJob(job) {
   }
 }
 
-// Hämta jobb även om event-sidan hunnit starta om (utan controller).
+// Fetch the job even if the event page has restarted (without a controller).
 export async function restoreJob(tabId) {
   const inMemory = jobs.get(tabId);
   if (inMemory) return inMemory;

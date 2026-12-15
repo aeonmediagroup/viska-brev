@@ -1,6 +1,6 @@
-// Popup-panelen: vy över bakgrundsjobbet. Tillstånden idle → running →
-// review renderas här; själva jobbet kör i background.js och överlever
-// att panelen stängs.
+// The popup panel: a view of the background job. The states idle → running →
+// review are rendered here; the job itself runs in background.js and
+// survives the panel being closed.
 import { canShowDiff, streamPreview } from "../src/lib/limits.js";
 import { wordDiff, diffStats, renderDiff } from "../src/lib/diff.js";
 import {
@@ -18,7 +18,7 @@ const VIEWS = ["idle", "running", "review", "error", "applied"];
 
 let tabId = null;
 let port = null;
-let draft = null; // från inspectDraft: {ownText, detected, inlineReplyDetected}
+let draft = null; // from inspectDraft: {ownText, detected, inlineReplyDetected}
 let currentJob = null;
 let pendingPlainReplace = false;
 let confirmedChars = null;
@@ -195,7 +195,7 @@ function updateAutoLabel() {
     : t("langAuto");
 }
 
-// ----------------------------------------------------------------- åtgärder
+// ----------------------------------------------------------------- actions
 
 async function run() {
   $("idle-error").hidden = true;
@@ -206,8 +206,8 @@ async function run() {
     provider: choice.provider,
     language: choice.language
   });
-  // Porten driver renderingen under körning; slutresultatet kommer här
-  // också, vilket täcker fallet där porten hann tappa ett meddelande.
+  // The port drives rendering during the run; the final result arrives here
+  // too, which covers the case where the port dropped a message.
   if (job) renderJob(job);
 }
 
@@ -262,7 +262,7 @@ async function init() {
     }
   });
 
-  // Förval: inställningar + sessionens senaste val.
+  // Defaults: settings + the session's latest choices.
   const [settings, choices] = await Promise.all([
     getSettings(),
     getSessionChoices()
@@ -332,7 +332,7 @@ async function init() {
   });
   $("btn-copy-diagnostics").addEventListener("click", () => navigator.clipboard.writeText($("diagnostics").textContent));
 
-  // Pågående/färdigt jobb? Annars idle med språkdetektering.
+  // A running or finished job? Otherwise idle with language detection.
   const [job, draftInfo] = await Promise.all([
     messenger.runtime.sendMessage({ type: "getState", tabId }),
     messenger.runtime.sendMessage({ type: "inspectDraft", tabId })
