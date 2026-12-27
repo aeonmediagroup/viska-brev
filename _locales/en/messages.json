@@ -313,7 +313,7 @@
     "message": "Create a key at openrouter.ai/keys"
   },
   "optModelFree": {
-    "message": "Model ID (e.g. moonshotai/kimi-k3)"
+    "message": "Model ID (e.g. deepseek/deepseek-v4.1-flash-1214)"
   },
   "optSectionPrompts": {
     "message": "Proofreading levels (prompts)"
@@ -499,7 +499,7 @@
     "message": "Automatic"
   },
   "settingsModelHint": {
-    "message": "Recommended model: kimi-k3"
+    "message": "Recommended model: deepseek-v4.1-flash:1214"
   },
   "settingsSaving": {
     "message": "Saving…"

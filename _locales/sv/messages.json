@@ -313,7 +313,7 @@
     "message": "Skapa en nyckel på openrouter.ai/keys"
   },
   "optModelFree": {
-    "message": "Modell-ID (t.ex. moonshotai/kimi-k3)"
+    "message": "Modell-ID (t.ex. deepseek/deepseek-v4.1-flash-1214)"
   },
   "optSectionPrompts": {
     "message": "Korrekturnivåer (promptar)"
@@ -499,7 +499,7 @@
     "message": "Automatiskt"
   },
   "settingsModelHint": {
-    "message": "Rekommenderad modell: kimi-k3"
+    "message": "Rekommenderad modell: deepseek-v4.1-flash:1214"
   },
   "settingsSaving": {
     "message": "Sparar…"

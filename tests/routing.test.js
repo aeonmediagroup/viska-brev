@@ -3,7 +3,7 @@ import { migrateSettings } from "../src/lib/settings.js";
 import { configForProvider } from "../src/providers/index.js";
 import { streamChat, testConnection } from "../src/providers/openrouter.js";
 
-const config = { apiKey: crypto.randomUUID(), model: "moonshotai/kimi-k3", text: "draft" };
+const config = { apiKey: crypto.randomUUID(), model: "deepseek/deepseek-v4.1-flash-1214", text: "draft" };
 async function drain(overrides = {}) {
   for await (const _ of streamChat({ ...config, ...overrides })) { /* consume */ }
 }
@@ -14,7 +14,7 @@ it("migrates former defaults and enforces the saved pin across a reasoning retry
     schemaVersion: 4, activeProvider: "openrouter", ollamaCloud: { model: "deepseek-v4.1-flash:1017" },
     openrouter: { model: "google/gemma-3-12b-it", provider: " river ", privacy: false, allowFallbacks: true }
   });
-  expect(prefs.ollamaCloud.model).toBe("kimi-k3");
+  expect(prefs.ollamaCloud.model).toBe("deepseek-v4.1-flash:1214");
   expect(prefs.openrouter.model).toBe(config.model);
   const bodies = [];
   vi.stubGlobal("fetch", async (_, init) => {

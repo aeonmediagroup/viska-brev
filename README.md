@@ -15,8 +15,8 @@ Server, Ollama Cloud, OpenRouter and SGLang. [Download it from getviska.app](htt
 ## Provider defaults
 
 Ollama Server stays local by default. For cloud use, we recommend Ollama Cloud
-with `kimi-k3`. OpenRouter defaults to `moonshotai/kimi-k3`. Every OpenRouter
-chat request requires zero data retention (`zdr: true`). Leave the provider ID
+with `deepseek-v4.1-flash:1214`. OpenRouter defaults to
+`deepseek/deepseek-v4.1-flash-1214`. Every OpenRouter chat request requires zero data retention (`zdr: true`). Leave the provider ID
 blank for automatic routing among eligible providers, or enter `river`, for
 example, to disable fallback to other providers. A successful connection test
 checks credentials and model listing, not availability for the selected route.

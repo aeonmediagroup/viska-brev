@@ -1,7 +1,7 @@
 import { ProviderError } from "./common.js";
 import { fetchJson, streamOpenAi } from "./openai-compatible.js";
 export const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
-export const OPENROUTER_DEFAULT_MODEL = "moonshotai/kimi-k3";
+export const OPENROUTER_DEFAULT_MODEL = "deepseek/deepseek-v4.1-flash-1214";
 export function buildProviderRouting({ provider } = {}) {
   const pin = provider?.trim();
   return pin ? { zdr: true, only: [pin], allow_fallbacks: false } : { zdr: true };

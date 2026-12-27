@@ -2,7 +2,7 @@ import svPrompts from "../prompts/sv.js";
 import enPrompts from "../prompts/en.js";
 export const LEVELS = ["spelling", "grammar", "extend"];
 export const DEFAULT_PROMPTS = { sv: svPrompts, en: enPrompts };
-export const DEFAULTS = Object.freeze({ schemaVersion: 5, activeProvider: "ollama", ollama: { baseUrl: "http://localhost:11434", model: "gemma3" }, ollamaCloud: { baseUrl: "https://ollama.com/api", apiKey: "", model: "kimi-k3" }, openrouter: { apiKey: "", model: "moonshotai/kimi-k3", provider: "" }, sglang: { baseUrl: "http://localhost:30000/v1", apiKey: "", model: "" }, defaultLevel: "grammar", languagePreference: "auto", promptOverrides: { sv: {}, en: {} } });
+export const DEFAULTS = Object.freeze({ schemaVersion: 5, activeProvider: "ollama", ollama: { baseUrl: "http://localhost:11434", model: "gemma3" }, ollamaCloud: { baseUrl: "https://ollama.com/api", apiKey: "", model: "deepseek-v4.1-flash:1214" }, openrouter: { apiKey: "", model: "deepseek/deepseek-v4.1-flash-1214", provider: "" }, sglang: { baseUrl: "http://localhost:30000/v1", apiKey: "", model: "" }, defaultLevel: "grammar", languagePreference: "auto", promptOverrides: { sv: {}, en: {} } });
 export function deepMerge(base, patch) { const out = { ...base }; for (const [k, v] of Object.entries(patch || {})) { if (v === undefined) continue; out[k] = v && typeof v === "object" && !Array.isArray(v) && base[k] && typeof base[k] === "object" && !Array.isArray(base[k]) ? deepMerge(base[k], v) : v; } return out; }
 /** Migrate only known defaults; keep custom models and the local-first backend. */
 export function migrateSettings(stored = {}) {
