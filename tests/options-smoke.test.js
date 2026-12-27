@@ -7,7 +7,7 @@ describe("options page startup", () => {
   beforeEach(() => {
     vi.resetModules();
     globalThis.browser = {
-      i18n: { getMessage: message },
+      i18n: { getMessage: message, getUILanguage: vi.fn(() => "sv-SE") },
       storage: {
         local: {
           get: vi.fn(async () => ({})),
@@ -73,6 +73,41 @@ describe("options page startup", () => {
     expect(document.querySelector("#prompt-fields").getAttribute("aria-labelledby")).toBe("tab-en");
     expect(document.querySelectorAll("#prompt-fields textarea")).toHaveLength(3);
     expect(document.querySelector('[data-level="grammar"]').value).toContain("dictated one-paragraph");
+  });
+
+  it("moves between prompt tabs with arrow keys, Home, and End", async () => {
+    document.documentElement.innerHTML = await readFile("options/options.html", "utf8");
+    await import("../options/options.js");
+    await vi.waitFor(() => expect(document.querySelectorAll("#prompt-fields textarea")).toHaveLength(3));
+
+    const sv = document.querySelector("#tab-sv");
+    const en = document.querySelector("#tab-en");
+    sv.focus();
+    sv.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+    expect(document.activeElement).toBe(en);
+    expect(en.getAttribute("aria-selected")).toBe("true");
+    expect(en.tabIndex).toBe(0);
+    expect(sv.tabIndex).toBe(-1);
+
+    en.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowLeft", bubbles: true }));
+    expect(document.activeElement).toBe(sv);
+    sv.dispatchEvent(new KeyboardEvent("keydown", { key: "End", bubbles: true }));
+    expect(document.activeElement).toBe(en);
+    en.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
+    expect(document.activeElement).toBe(sv);
+    expect(sv.getAttribute("aria-selected")).toBe("true");
+  });
+
+  it("opens on the tab matching the Thunderbird interface language", async () => {
+    browser.i18n.getUILanguage.mockReturnValue("en-GB");
+    document.documentElement.innerHTML = await readFile("options/options.html", "utf8");
+    await import("../options/options.js");
+    await vi.waitFor(() => expect(document.querySelectorAll("#prompt-fields textarea")).toHaveLength(3));
+
+    expect(document.querySelector("#tab-en").getAttribute("aria-selected")).toBe("true");
+    expect(document.querySelector("#tab-en").tabIndex).toBe(0);
+    expect(document.querySelector("#tab-sv").tabIndex).toBe(-1);
+    expect(document.querySelector("#prompt-fields").getAttribute("aria-labelledby")).toBe("tab-en");
   });
 
   it("shows an immediate, provider-specific connection status and restores the button", async () => {

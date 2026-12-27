@@ -41,6 +41,23 @@ function connectionMessage(id, error) {
 async function connect(card, modelsOnly = false) { const id = card.dataset.provider; const line = card.querySelector(".connection-status"); const button = card.querySelector(`[data-action="${modelsOnly ? "models" : "test"}"]`); button.disabled = true; card.setAttribute("aria-busy", "true"); line.className = "connection-status running"; line.textContent = modelsOnly ? i18n("settingsRefreshing") : i18n("settingsTesting"); try { const cfg = config(id); if (cfg.baseUrl) { validateBaseUrl(cfg.baseUrl); if (!(await requestHostPermission(cfg.baseUrl))) throw Object.assign(new Error(), { code: "host-permission" }); } const provider = getProvider(id); const result = modelsOnly ? await provider.listModels(cfg) : await provider.testConnection(cfg); const models = Array.isArray(result) ? result : result?.models || []; setModels(card, models); line.textContent = modelsOnly ? i18n("settingsModelsRefreshed", [String(models.length)]) : i18n("settingsConnected", [PROVIDER_LABELS[id], String(models.length)]); line.className = "connection-status ok"; } catch (error) { line.textContent = connectionMessage(id, error); line.className = "connection-status err"; } finally { button.disabled = false; card.setAttribute("aria-busy", "false"); } }
 function renderPrompts() { const root = $("prompt-fields"); const labels = { spelling: "levelSpelling", grammar: "levelGrammar", extend: "levelExtend" }; root.textContent = ""; for (const level of LEVELS) { const wrap = document.createElement("div"); const head = document.createElement("div"); const label = document.createElement("strong"); const reset = document.createElement("button"); const area = document.createElement("textarea"); wrap.className = "prompt-field"; head.className = "head"; label.textContent = i18n(labels[level]); reset.type = "button"; reset.textContent = i18n("settingsReset"); area.dataset.level = level; area.setAttribute("aria-label", i18n("settingsPromptLabel", [i18n(labels[level]), i18n(promptLang === "sv" ? "settingsUi17" : "settingsUi18")])); area.value = state.promptOverrides?.[promptLang]?.[level] || DEFAULT_PROMPTS[promptLang][level]; area.addEventListener("input", () => schedule({ promptOverrides: { [promptLang]: { [level]: area.value === DEFAULT_PROMPTS[promptLang][level] ? "" : area.value } } })); reset.addEventListener("click", () => { area.value = DEFAULT_PROMPTS[promptLang][level]; area.dispatchEvent(new Event("input")); }); head.append(label, reset); wrap.append(head, area); root.append(wrap); } }
 function selectPromptLanguage(lang) { promptLang = lang; for (const candidate of ["sv", "en"]) { const tab = $("tab-" + candidate); const selected = candidate === lang; tab.classList.toggle("active", selected); tab.setAttribute("aria-selected", String(selected)); tab.tabIndex = selected ? 0 : -1; } $("prompt-fields").setAttribute("aria-labelledby", "tab-" + lang); renderPrompts(); }
+function bindPromptTabs() {
+  const tabs = ["sv", "en"].map((lang) => $("tab-" + lang));
+  const tablist = tabs[0].closest('[role="tablist"]');
+  for (const [index, tab] of tabs.entries()) {
+    tab.addEventListener("click", () => selectPromptLanguage(index === 0 ? "sv" : "en"));
+  }
+  tablist.addEventListener("keydown", (event) => {
+    if (!["ArrowRight", "ArrowLeft", "Home", "End"].includes(event.key)) return;
+    const current = tabs.indexOf(document.activeElement);
+    if (current < 0) return;
+    event.preventDefault();
+    const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 :
+      (current + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+    tabs[next].focus();
+    selectPromptLanguage(next === 0 ? "sv" : "en");
+  });
+}
 function bind(id, patcher) { const el = $(id); const event = el.type === "checkbox" || el.tagName === "SELECT" ? "change" : "input"; el.addEventListener(event, () => patcher(el.type === "checkbox" ? el.checked : el.value.trim())); }
 function markRecommended() {
   const label = i18n("recommendedNoRetention");
@@ -60,6 +77,6 @@ async function init() {
   for (const card of document.querySelectorAll(".provider-card")) { card.querySelector('[data-action="test"]').addEventListener("click", () => connect(card)); card.querySelector('[data-action="models"]').addEventListener("click", () => connect(card, true)); }
   for (const button of document.querySelectorAll("[data-show]")) button.addEventListener("click", () => { const input = $(button.dataset.show); input.type = input.type === "password" ? "text" : "password"; button.textContent = input.type === "password" ? i18n("settingsUi27") : i18n("settingsHide"); });
   for (const button of document.querySelectorAll("[data-clear]")) button.addEventListener("click", () => { const input = $(button.dataset.clear); input.value = ""; input.dispatchEvent(new Event("input")); input.focus(); });
-  for (const lang of ["sv", "en"]) $("tab-" + lang).addEventListener("click", () => selectPromptLanguage(lang)); selectPromptLanguage("sv"); saveStatus(i18n("settingsUi1"), "ok");
+  bindPromptTabs(); selectPromptLanguage(browser.i18n.getUILanguage?.()?.startsWith("sv") ? "sv" : "en"); saveStatus(i18n("settingsUi1"), "ok");
 }
 init().catch((error) => saveStatus(i18n("settingsFailed", [error.message]), "err"));
