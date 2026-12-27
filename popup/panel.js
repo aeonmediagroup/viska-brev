@@ -110,7 +110,7 @@ function renderError(error) {
     "ollama-down": ["errOllamaDown", "errOllamaDownHint", null],
     "host-permission": ["errHostPermission", "errHostPermissionHint", null],
     cors: ["errCors", "errCorsHint",
-      'sudo systemctl edit ollama --stdin <<<$\'[Service]\\nEnvironment="OLLAMA_ORIGINS=moz-extension://*"\' && sudo systemctl restart ollama'],
+      'sudo systemctl edit ollama --drop-in=viska-brev --stdin <<<$\'[Service]\\nEnvironment="OLLAMA_ORIGINS=moz-extension://*"\' && sudo systemctl restart ollama'],
     "model-missing": ["errRemoteModel", null, null],
     auth: ["errAuth", "errAuthHint", null],
     truncated: ["errTruncated", null, null],

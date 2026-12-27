@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- The command suggested for a local Ollama adds its own drop-in file instead of replacing one you already have.
 - Preserve the selected OpenRouter provider and verify credentials against the authenticated key endpoint.
 - Reject malformed streams and truncated completions rather than offering partial text for replacement.
 - Keep the suggestion available to copy if applying it fails.
